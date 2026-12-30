@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 // Dirección pública de la web, sin diagonal final. index.html la usa para la imagen que sale al compartir.
-process.env.VITE_SITE_URL ||= 'https://xdeals.oceiros.com';
+process.env.VITE_SITE_URL ||= 'https://paleemberstudios.com/emberxdeals';
 
 export default defineConfig(() => {
   return {

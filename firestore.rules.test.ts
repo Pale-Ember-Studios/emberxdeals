@@ -99,7 +99,7 @@ const snapshot = (changes: Fields = {}) => ({
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'demo-xdeals',
+    projectId: 'demo-emberxdeals',
     firestore: { rules: readFileSync('firestore.rules', 'utf8') },
   });
   const as = (uid: string, email: string, verified = true) =>

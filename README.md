@@ -1,6 +1,6 @@
 # EmberXDeals
 
-Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas, mínimos históricos, Game Pass y compatibilidad con portátiles. La web está en [xdeals.oceiros.com](https://xdeals.oceiros.com).
+Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas, mínimos históricos, Game Pass y compatibilidad con portátiles. La web está en [paleemberstudios.com/emberxdeals](https://paleemberstudios.com/emberxdeals/).
 
 ## Qué puedes hacer
 
@@ -17,7 +17,7 @@ Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas
 |---|---|
 | `scripts/sync-xbox.mjs` | Cada día lee el catálogo de Xbox y guarda los precios en Supabase. Lo ejecuta GitHub Actions, programado a las 6:17 a. m. (CDMX), aunque GitHub suele iniciarlo varias horas después. |
 | Supabase | Guarda juegos, precios e historial. La web solo puede leer. |
-| `src/` | La web (React y Vite), publicada en Vercel. |
+| `src/` | La web (React y Vite), publicada en GitHub Pages. |
 | Firebase | Inicio de sesión con Google, listas personales y curación del catálogo. |
 
 La curación indica si Play Anywhere se cumple de verdad en cada juego. Solo la edita la cuenta administradora. Los visitantes leen una copia en un único documento para gastar poca cuota de Firestore.

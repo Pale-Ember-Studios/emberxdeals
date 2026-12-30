@@ -1,5 +1,5 @@
 -- ============================================================================
--- XDeals MX - Recuperar mínimos históricos perdidos (ejecutar UNA sola vez)
+-- EmberXDeals - Recuperar mínimos históricos perdidos (ejecutar UNA sola vez)
 --
 -- Versiones anteriores del sync podían reiniciar `lowest_price` cuando un juego pasaba un
 -- día sin precio o cuando su primera oferta de Game Pass igualaba el mínimo público.

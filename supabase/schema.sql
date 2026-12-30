@@ -1,5 +1,5 @@
 -- ============================================================================
--- XDeals MX - Esquema Multiplataforma para Supabase (PostgreSQL)
+-- EmberXDeals - Esquema Multiplataforma para Supabase (PostgreSQL)
 -- Pega y ejecuta este archivo completo en el SQL Editor de tu proyecto Supabase.
 -- Preparado para Xbox México (MXN) y listo para escalar a Nintendo y PlayStation.
 -- ============================================================================
