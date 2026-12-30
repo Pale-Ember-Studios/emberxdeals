@@ -34,4 +34,6 @@
 13. **Non-Admin Curation Write**: Regular authenticated user attempts `create`, `update`, or `delete` on `/catalogCurations/{productId}`.
 14. **Inconsistent Curation State**: Admin attempts `create` on `/catalogCurations/{productId}` with `status: "verified"` while `crossSave: false`, or `status: "excluded"` while `crossBuy: true`.
 15. **Oversized Curation Note / Ghost Field**: Admin attempts write with `note` > 240 chars or extra field `adminEmail`.
+16. **Public Snapshot Tampering**: Anonymous or regular user attempts `create`, `update`, or `delete` on `/catalogSnapshots/playAnywhere`, or anyone attempts `list` on `/catalogSnapshots`.
+17. **Rogue Snapshot Document**: Admin attempts `create` on `/catalogSnapshots/{other}`, with an extra field, a backdated `updatedAt`, or a `payload` > 1,000,000 chars.
 

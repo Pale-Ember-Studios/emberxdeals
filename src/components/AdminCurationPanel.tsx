@@ -23,17 +23,21 @@ import {
 import { useCuration } from '../contexts/CurationContext';
 import {
   buildCurationsCsv,
-  downloadTextFile,
   parseBulkCurationInput,
   type BulkActionMode,
-  type BulkCurationOperation,
+  type BulkOutcome,
   type BulkParseResult,
+} from '../services/curationBackup';
+import {
+  downloadTextFile,
+  type BulkCurationOperation,
 } from '../services/curationService';
 import { sanitizeProductId } from '../services/listsService';
 import {
   CURATION_NOTE_MAX,
   CURATION_PRESETS,
   deriveCurationStatus,
+  getCurationBadgeMeta,
   type CatalogCuration,
   type CurationPresetId,
 } from '../types/curation';
@@ -66,14 +70,11 @@ const BULK_ACTION_LABELS: Record<BulkActionMode, string> = {
   reset_unverified: 'Restablecer a «Sin comprobar»',
 };
 
-const BULK_ACTION_SHORT: Record<BulkActionMode, string> = {
-  excluded: 'Descartado',
-  verified: 'Verificado',
-  only_cross_buy: 'Solo Cross-Buy',
-  only_cross_save: 'Solo Cross-Save',
-  no_shared_achievements: 'Sin logros',
-  reset_unverified: 'Sin comprobar',
-};
+function outcomeLabel(outcome: BulkOutcome): string {
+  return getCurationBadgeMeta(
+    outcome && { ...outcome, status: deriveCurationStatus(outcome) }
+  ).shortLabel;
+}
 
 export function AdminCurationPanel({
   isOpen,
@@ -84,6 +85,7 @@ export function AdminCurationPanel({
     curationsMap,
     curationsList,
     curationsError,
+    publicCopyError,
     pendingProductIds,
     saveCuration,
     resetCuration,
@@ -265,7 +267,8 @@ export function AdminCurationPanel({
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(
       `xplay-curaciones-${stamp}.csv`,
-      csv,
+      // La marca BOM evita que Excel dañe los acentos de las notas
+      `\uFEFF${csv}`,
       'text/csv;charset=utf-8'
     );
   };
@@ -279,10 +282,17 @@ export function AdminCurationPanel({
     );
   };
 
-  const handleAnalyzeBulk = () => {
+  const handleBulkFile = async (file: File | undefined) => {
+    if (!file) return;
+    const text = await file.text();
+    setBulkRawText(text);
+    analyzeBulk(text);
+  };
+
+  const analyzeBulk = (text: string) => {
     setBulkDoneSummary(null);
     const parsed = parseBulkCurationInput(
-      bulkRawText,
+      text,
       bulkDefaultAction,
       bulkDefaultNote,
       allDeals
@@ -308,9 +318,9 @@ export function AdminCurationPanel({
     for (const m of bulkPreview.matched) {
       if (!selectedMatchLines.has(m.lineNumber)) continue;
       ops.push({
-        productId: sanitizeProductId(m.deal.storeProductId),
-        titleSnapshot: m.deal.title,
-        action: m.action,
+        productId: m.productId,
+        titleSnapshot: m.title,
+        outcome: m.outcome,
         note: m.note,
       });
     }
@@ -325,7 +335,7 @@ export function AdminCurationPanel({
       ops.push({
         productId: pickedId,
         titleSnapshot: pickedDeal.title,
-        action: amb.action,
+        outcome: amb.outcome,
         note: amb.note,
       });
     }
@@ -508,6 +518,12 @@ export function AdminCurationPanel({
           </div>
         )}
 
+        {publicCopyError && (
+          <div className="border-b border-[#3D3424] bg-[#241F17] px-5 py-2 text-xs text-[#DFB76A]">
+            {publicCopyError}
+          </div>
+        )}
+
         {/* Contenido principal */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">
           {activeTab === 'bulk' ? (
@@ -537,7 +553,9 @@ export function AdminCurationPanel({
                     descartado, solo cross-buy, solo cross-save, sin logros,
                     verificado
                   </span>
-                  ).
+                  ). Para restaurar un respaldo, elige el archivo CSV o JSON que
+                  exportaste desde este panel: cada juego recupera su estado y su
+                  nota.
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -609,15 +627,30 @@ export function AdminCurationPanel({
                     Siempre verás una vista previa de coincidencias antes de
                     guardar.
                   </span>
-                  <button
-                    type="button"
-                    disabled={!bulkRawText.trim()}
-                    onClick={handleAnalyzeBulk}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#107C10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-40"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                    <span>Previsualizar coincidencias</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#2B303B] bg-[#22262E] px-4 text-xs font-medium text-[#D1D5DB] transition-colors focus-within:ring-2 focus-within:ring-[#78C894] hover:bg-[#2B303B] hover:text-white">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Elegir archivo</span>
+                      <input
+                        type="file"
+                        accept=".csv,.json,.txt,text/csv,text/plain,application/json"
+                        className="sr-only"
+                        onChange={(e) => {
+                          void handleBulkFile(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!bulkRawText.trim()}
+                      onClick={() => analyzeBulk(bulkRawText)}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#107C10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-40"
+                    >
+                      <Search className="h-3.5 w-3.5" />
+                      <span>Previsualizar coincidencias</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -626,6 +659,11 @@ export function AdminCurationPanel({
                   {/* Resumen de previsualización */}
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2B303B] bg-[#14171C] px-4 py-3">
                     <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
+                      {bulkPreview.source === 'backup' && (
+                        <span className="font-semibold text-[#F2F4F7]">
+                          Respaldo detectado
+                        </span>
+                      )}
                       <span className="text-[#78C894]">
                         <strong>{bulkPreview.matched.length}</strong> coincidencias
                       </span>
@@ -701,7 +739,7 @@ export function AdminCurationPanel({
                           const isChecked = selectedMatchLines.has(m.lineNumber);
                           return (
                             <button
-                              key={`${m.lineNumber}-${m.deal.storeProductId}`}
+                              key={`${m.lineNumber}-${m.productId}`}
                               type="button"
                               onClick={() => toggleMatchSelection(m.lineNumber)}
                               className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-[#1E222A]"
@@ -714,18 +752,20 @@ export function AdminCurationPanel({
                                 )}
                                 <div className="min-w-0">
                                   <p className="truncate font-medium text-[#F2F4F7]">
-                                    {m.deal.title}
+                                    {m.title}
                                   </p>
                                   <p className="truncate text-[11px] text-[#8C94A3]">
-                                    Línea {m.lineNumber} · {m.deal.storeProductId}
+                                    Línea {m.lineNumber} · {m.productId}
                                     {m.matchKind === 'partial_title' &&
                                       ' · Coincidencia aproximada'}
+                                    {m.matchKind === 'backup_only' &&
+                                      ' · No está en el catálogo actual'}
                                     {m.note ? ` · Nota: ${m.note}` : ''}
                                   </p>
                                 </div>
                               </div>
                               <span className="shrink-0 rounded bg-[#22262E] px-2 py-0.5 text-[11px] font-medium text-[#D1D5DB]">
-                                {BULK_ACTION_SHORT[m.action]}
+                                {outcomeLabel(m.outcome)}
                               </span>
                             </button>
                           );
@@ -753,7 +793,7 @@ export function AdminCurationPanel({
                                 Línea {amb.lineNumber}: «{amb.rawInput}»
                               </p>
                               <p className="text-[11px] text-[#A3AAB5]">
-                                Acción: {BULK_ACTION_SHORT[amb.action]}
+                                Acción: {outcomeLabel(amb.outcome)}
                               </p>
                             </div>
                             <select
@@ -788,13 +828,17 @@ export function AdminCurationPanel({
                   {bulkPreview.unmatched.length > 0 && (
                     <div className="rounded-xl border border-[#3A272B] bg-[#21181A] px-4 py-3">
                       <h4 className="text-xs font-semibold text-[#DF8E92]">
-                        No encontrados en tu catálogo actual (
-                        {bulkPreview.unmatched.length})
+                        {bulkPreview.source === 'backup'
+                          ? 'Filas del respaldo que no se pueden restaurar'
+                          : 'No encontrados en tu catálogo actual'}{' '}
+                        ({bulkPreview.unmatched.length})
                       </h4>
                       <ul className="mt-2 max-h-36 space-y-1 overflow-y-auto text-[11px] text-[#C9CFD9]">
                         {bulkPreview.unmatched.map((u) => (
                           <li key={u.lineNumber} className="truncate">
-                            Línea {u.lineNumber}: {u.rawInput}
+                            Línea {u.lineNumber}:{' '}
+                            {u.reason ? `${u.reason} · ` : ''}
+                            {u.rawInput}
                           </li>
                         ))}
                       </ul>

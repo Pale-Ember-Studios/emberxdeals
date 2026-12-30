@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocFromServer,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -12,21 +13,26 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import { sanitizeProductId } from './listsService';
+import type { BulkOutcome } from './curationBackup';
+import {
+  decodeCurationSnapshot,
+  encodeCurationSnapshot,
+  SNAPSHOT_MAX_BYTES,
+  SNAPSHOT_SCHEMA_VERSION,
+} from './curationSnapshot';
 import {
   CURATION_NOTE_MAX,
-  CURATION_PRESETS,
   CURATION_TITLE_MAX,
   deriveCurationStatus,
   type CatalogCuration,
   type CurationFlags,
-  type CurationPresetId,
   type CurationSaveInput,
   type CurationStatus,
 } from '../types/curation';
-import type { GameDeal } from '../types/deals';
+import { sanitizeProductId } from '../utils/productId';
 
 const COLLECTION_NAME = 'catalogCurations';
+const SNAPSHOT_PATH = 'catalogSnapshots/playAnywhere';
 
 function requireDb(): Firestore {
   if (!db) {
@@ -61,8 +67,9 @@ function parseStatus(raw: unknown, fallbackFlags: CurationFlags): CurationStatus
   return deriveCurationStatus(fallbackFlags);
 }
 
+/** `isServerState` es falso con datos de caché o con escrituras aún sin confirmar. */
 export function subscribeCatalogCurations(
-  onData: (curations: CatalogCuration[]) => void,
+  onData: (curations: CatalogCuration[], isServerState: boolean) => void,
   onError: (err: Error) => void
 ): Unsubscribe {
   const firestore = requireDb();
@@ -70,6 +77,8 @@ export function subscribeCatalogCurations(
 
   return onSnapshot(
     colRef,
+    // Sin esto no se notifica el paso de «escritura pendiente» a «confirmada»
+    { includeMetadataChanges: true },
     (snapshot) => {
       const items: CatalogCuration[] = snapshot.docs.map((docSnap) => {
         const d = docSnap.data();
@@ -99,7 +108,8 @@ export function subscribeCatalogCurations(
           updatedAtMs: toMillis(d.updatedAt),
         };
       });
-      onData(items);
+      const { fromCache, hasPendingWrites } = snapshot.metadata;
+      onData(items, !fromCache && !hasPendingWrites);
     },
     (error) => {
       try {
@@ -109,6 +119,83 @@ export function subscribeCatalogCurations(
       }
     }
   );
+}
+
+/**
+ * Curación para visitantes: lee solo la copia pública. Si aún no existe, no se puede leer
+ * (reglas sin publicar) o tiene otro formato, usa la colección completa como antes.
+ */
+export function subscribePublicCurations(
+  onData: (curations: CatalogCuration[]) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  const firestore = requireDb();
+  let stopped = false;
+  let unsubscribe: Unsubscribe = () => {};
+
+  const useFullCollection = () => {
+    if (stopped) return;
+    unsubscribe();
+    unsubscribe = subscribeCatalogCurations(onData, onError);
+  };
+
+  unsubscribe = onSnapshot(
+    doc(firestore, SNAPSHOT_PATH),
+    (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        const items = decodeCurationSnapshot(
+          data.schemaVersion,
+          data.payload,
+          toMillis(data.updatedAt)
+        );
+        if (items) onData(items);
+        else useFullCollection();
+        return;
+      }
+      // Sin conexión o con la cuota agotada, «no existe» solo significa que no está en
+      // caché: leer la colección empeoraría las cosas. La suscripción sigue reintentando.
+      if (snap.metadata.fromCache) onData([]);
+      else useFullCollection();
+    },
+    (error) => {
+      if (error.code === 'permission-denied') useFullCollection();
+      else onError(error);
+    }
+  );
+
+  return () => {
+    stopped = true;
+    unsubscribe();
+  };
+}
+
+/** Actualiza la copia pública solo si su contenido cambió. */
+export async function publishCurationSnapshot(
+  curations: CatalogCuration[]
+): Promise<void> {
+  const firestore = requireDb();
+  const payload = encodeCurationSnapshot(curations);
+  if (new TextEncoder().encode(payload).length > SNAPSHOT_MAX_BYTES) {
+    throw new Error('La curación supera el tamaño máximo de un documento.');
+  }
+
+  const docRef = doc(firestore, SNAPSHOT_PATH);
+  const current = await getDocFromServer(docRef);
+  if (
+    current.exists() &&
+    current.data().schemaVersion === SNAPSHOT_SCHEMA_VERSION &&
+    current.data().payload === payload
+  ) {
+    return;
+  }
+
+  await setDoc(docRef, {
+    schemaVersion: SNAPSHOT_SCHEMA_VERSION,
+    count: curations.length,
+    payload,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function saveCatalogCuration(
@@ -198,12 +285,10 @@ export async function deleteCatalogCuration(productIdRaw: string): Promise<void>
   }
 }
 
-export type BulkActionMode = CurationPresetId | 'reset_unverified';
-
 export interface BulkCurationOperation {
   productId: string;
   titleSnapshot: string;
-  action: BulkActionMode;
+  outcome: BulkOutcome;
   note: string;
 }
 
@@ -237,14 +322,21 @@ export async function batchApplyCatalogCurations(
         const docRef = doc(firestore, COLLECTION_NAME, op.productId);
         const exists = existingProductIds.has(op.productId);
 
-        if (op.action === 'reset_unverified') {
+        if (op.outcome === null) {
           if (exists) {
             batch.delete(docRef);
           }
           continue;
         }
 
-        const preset = CURATION_PRESETS[op.action];
+        const { crossBuy, crossSave } = op.outcome;
+        const sharedAchievements =
+          (crossBuy || crossSave) && op.outcome.sharedAchievements;
+        const status = deriveCurationStatus({
+          crossBuy,
+          crossSave,
+          sharedAchievements,
+        });
         const titleSnapshot =
           sanitizeText(op.titleSnapshot, CURATION_TITLE_MAX) || 'Juego Xbox';
         const note = sanitizeText(op.note, CURATION_NOTE_MAX);
@@ -252,10 +344,10 @@ export async function batchApplyCatalogCurations(
         if (exists) {
           batch.update(docRef, {
             titleSnapshot,
-            status: preset.status,
-            crossBuy: preset.flags.crossBuy,
-            crossSave: preset.flags.crossSave,
-            sharedAchievements: preset.flags.sharedAchievements,
+            status,
+            crossBuy,
+            crossSave,
+            sharedAchievements,
             note,
             updatedByUid: adminUid,
             updatedAt: now,
@@ -264,10 +356,10 @@ export async function batchApplyCatalogCurations(
           batch.set(docRef, {
             productId: op.productId,
             titleSnapshot,
-            status: preset.status,
-            crossBuy: preset.flags.crossBuy,
-            crossSave: preset.flags.crossSave,
-            sharedAchievements: preset.flags.sharedAchievements,
+            status,
+            crossBuy,
+            crossSave,
+            sharedAchievements,
             note,
             updatedByUid: adminUid,
             createdAt: now,
@@ -285,335 +377,6 @@ export async function batchApplyCatalogCurations(
   }
 
   return uniqueOps.length;
-}
-
-// ---------------------------------------------------------------------------
-// Utilidades de emparejamiento para carga masiva y exportación de respaldos
-// ---------------------------------------------------------------------------
-
-export function normalizeMatchKey(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[™®©]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function parseActionToken(rawToken: string): BulkActionMode | null {
-  const token = normalizeMatchKey(rawToken);
-  if (!token) return null;
-
-  if (
-    token === 'excluded' ||
-    token === 'descartado' ||
-    token === 'descartar' ||
-    token === 'falso' ||
-    token === 'false' ||
-    token === 'none' ||
-    token === 'ninguno' ||
-    token === 'no'
-  ) {
-    return 'excluded';
-  }
-
-  if (
-    token === 'verified' ||
-    token === 'verificado' ||
-    token === 'full' ||
-    token === 'completo' ||
-    token === 'si' ||
-    token === 'yes' ||
-    token === 'true'
-  ) {
-    return 'verified';
-  }
-
-  if (
-    token === 'only cross buy' ||
-    token === 'solo cross buy' ||
-    token === 'only crossbuy' ||
-    token === 'solo crossbuy' ||
-    token === 'cross buy' ||
-    token === 'crossbuy' ||
-    token === 'only_cross_buy'
-  ) {
-    return 'only_cross_buy';
-  }
-
-  if (
-    token === 'only cross save' ||
-    token === 'solo cross save' ||
-    token === 'only crosssave' ||
-    token === 'solo crosssave' ||
-    token === 'cross save' ||
-    token === 'crosssave' ||
-    token === 'only_cross_save'
-  ) {
-    return 'only_cross_save';
-  }
-
-  if (
-    token === 'no shared achievements' ||
-    token === 'sin logros' ||
-    token === 'sin logros compartidos' ||
-    token === 'no achievements' ||
-    token === 'no_shared_achievements'
-  ) {
-    return 'no_shared_achievements';
-  }
-
-  if (
-    token === 'unverified' ||
-    token === 'sin comprobar' ||
-    token === 'reset' ||
-    token === 'restablecer'
-  ) {
-    return 'reset_unverified';
-  }
-
-  return null;
-}
-
-function splitStructuredLine(line: string): string[] {
-  // Soporta separador por tabulador, punto y coma o coma respetando comillas
-  const delimiter = line.includes('\t')
-    ? '\t'
-    : line.includes(';')
-      ? ';'
-      : ',';
-  const result: string[] = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if (ch === delimiter && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-      continue;
-    }
-    current += ch;
-  }
-  result.push(current.trim());
-  return result;
-}
-
-export interface BulkPreviewMatch {
-  lineNumber: number;
-  rawInput: string;
-  deal: GameDeal;
-  matchKind: 'exact_id' | 'exact_title' | 'partial_title';
-  action: BulkActionMode;
-  note: string;
-}
-
-export interface BulkPreviewAmbiguous {
-  lineNumber: number;
-  rawInput: string;
-  candidates: GameDeal[];
-  action: BulkActionMode;
-  note: string;
-}
-
-export interface BulkPreviewUnmatched {
-  lineNumber: number;
-  rawInput: string;
-}
-
-export interface BulkParseResult {
-  matched: BulkPreviewMatch[];
-  ambiguous: BulkPreviewAmbiguous[];
-  unmatched: BulkPreviewUnmatched[];
-}
-
-export function parseBulkCurationInput(
-  rawText: string,
-  defaultAction: BulkActionMode,
-  defaultNote: string,
-  allDeals: GameDeal[]
-): BulkParseResult {
-  const byId = new Map<string, GameDeal>();
-  const byNormalizedTitle = new Map<string, GameDeal[]>();
-  const indexedDeals: Array<{ deal: GameDeal; normTitle: string }> = [];
-
-  for (const deal of allDeals) {
-    const pid = sanitizeProductId(deal.storeProductId).toLowerCase();
-    byId.set(pid, deal);
-    const normTitle = normalizeMatchKey(deal.title);
-    indexedDeals.push({ deal, normTitle });
-    const existingList = byNormalizedTitle.get(normTitle);
-    if (existingList) {
-      existingList.push(deal);
-    } else {
-      byNormalizedTitle.set(normTitle, [deal]);
-    }
-  }
-
-  const matched: BulkPreviewMatch[] = [];
-  const ambiguous: BulkPreviewAmbiguous[] = [];
-  const unmatched: BulkPreviewUnmatched[] = [];
-
-  const lines = rawText.split(/\r?\n/);
-
-  for (let i = 0; i < lines.length; i++) {
-    const rawLine = lines[i].trim();
-    if (!rawLine || rawLine.startsWith('#')) continue;
-
-    // Saltar posible encabezado CSV
-    const lowerHeader = rawLine.toLowerCase();
-    if (
-      i === 0 &&
-      (lowerHeader.startsWith('productid,') ||
-        lowerHeader.startsWith('product_id,') ||
-        lowerHeader.startsWith('titulo,') ||
-        lowerHeader.startsWith('title,'))
-    ) {
-      continue;
-    }
-
-    const columns = splitStructuredLine(rawLine);
-    let queryTerm = columns[0]?.trim() ?? '';
-    let lineAction: BulkActionMode = defaultAction;
-    let lineNote = defaultNote.trim();
-
-    if (columns.length >= 2) {
-      const parsedAction = parseActionToken(columns[1]);
-      if (parsedAction) {
-        lineAction = parsedAction;
-        if (columns.length >= 3 && columns.slice(2).join(', ').trim()) {
-          lineNote = columns.slice(2).join(', ').trim();
-        }
-      } else {
-        // Si la segunda columna NO es un estado válido, quizá el título tenía una coma
-        const fullNorm = normalizeMatchKey(rawLine);
-        if (byNormalizedTitle.has(fullNorm)) {
-          queryTerm = rawLine;
-        } else if (columns[1].trim()) {
-          lineNote = columns.slice(1).join(', ').trim();
-        }
-      }
-    }
-
-    if (!queryTerm) continue;
-
-    // 1. Coincidencia exacta por storeProductId
-    const idCandidate = byId.get(queryTerm.toLowerCase());
-    if (idCandidate) {
-      matched.push({
-        lineNumber: i + 1,
-        rawInput: rawLine,
-        deal: idCandidate,
-        matchKind: 'exact_id',
-        action: lineAction,
-        note: lineNote,
-      });
-      continue;
-    }
-
-    // 2. Coincidencia exacta por título normalizado
-    const normQuery = normalizeMatchKey(queryTerm);
-    if (!normQuery) {
-      unmatched.push({ lineNumber: i + 1, rawInput: rawLine });
-      continue;
-    }
-
-    const exactTitles = byNormalizedTitle.get(normQuery);
-    if (exactTitles && exactTitles.length === 1) {
-      matched.push({
-        lineNumber: i + 1,
-        rawInput: rawLine,
-        deal: exactTitles[0],
-        matchKind: 'exact_title',
-        action: lineAction,
-        note: lineNote,
-      });
-      continue;
-    }
-    if (exactTitles && exactTitles.length > 1) {
-      ambiguous.push({
-        lineNumber: i + 1,
-        rawInput: rawLine,
-        candidates: exactTitles.slice(0, 8),
-        action: lineAction,
-        note: lineNote,
-      });
-      continue;
-    }
-
-    // 3. Coincidencia parcial por subcadena cuando el término tiene al menos 4 caracteres
-    if (normQuery.length >= 4) {
-      const partialMatches = indexedDeals
-        .filter(
-          (entry) =>
-            entry.normTitle.includes(normQuery) ||
-            (entry.normTitle.length >= 5 && normQuery.includes(entry.normTitle))
-        )
-        .map((entry) => entry.deal);
-
-      if (partialMatches.length === 1) {
-        matched.push({
-          lineNumber: i + 1,
-          rawInput: rawLine,
-          deal: partialMatches[0],
-          matchKind: 'partial_title',
-          action: lineAction,
-          note: lineNote,
-        });
-        continue;
-      }
-
-      if (partialMatches.length > 1 && partialMatches.length <= 10) {
-        ambiguous.push({
-          lineNumber: i + 1,
-          rawInput: rawLine,
-          candidates: partialMatches,
-          action: lineAction,
-          note: lineNote,
-        });
-        continue;
-      }
-    }
-
-    unmatched.push({ lineNumber: i + 1, rawInput: rawLine });
-  }
-
-  return { matched, ambiguous, unmatched };
-}
-
-function escapeCsvField(value: string): string {
-  if (/[",\n\r]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
-export function buildCurationsCsv(curations: CatalogCuration[]): string {
-  const header =
-    'productId,title,status,crossBuy,crossSave,sharedAchievements,note,updatedAt';
-  const rows = curations.map((c) =>
-    [
-      escapeCsvField(c.productId),
-      escapeCsvField(c.titleSnapshot),
-      escapeCsvField(c.status),
-      String(c.crossBuy),
-      String(c.crossSave),
-      String(c.sharedAchievements),
-      escapeCsvField(c.note),
-      new Date(c.updatedAtMs).toISOString(),
-    ].join(',')
-  );
-  return [header, ...rows].join('\n');
 }
 
 export function downloadTextFile(

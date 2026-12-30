@@ -44,16 +44,6 @@ export interface CurationSaveInput extends CurationFlags {
 export const CURATION_TITLE_MAX = 200;
 export const CURATION_NOTE_MAX = 240;
 
-const RAW_ADMIN_EMAIL =
-  typeof import.meta.env.VITE_ADMIN_EMAIL === 'string' &&
-  import.meta.env.VITE_ADMIN_EMAIL.trim()
-    ? import.meta.env.VITE_ADMIN_EMAIL.trim()
-    : 'theneonspartan@gmail.com';
-
-export const ADMIN_EMAIL = RAW_ADMIN_EMAIL.replace(/^["']+|["']+$/g, '')
-  .trim()
-  .toLowerCase();
-
 export function deriveCurationStatus(flags: CurationFlags): CurationStatus {
   if (!flags.crossBuy && !flags.crossSave) {
     return 'excluded';
@@ -129,7 +119,7 @@ export interface CurationBadgeMeta {
 }
 
 export function getCurationBadgeMeta(
-  curation?: CatalogCuration | null
+  curation?: (CurationFlags & { status: CurationStatus }) | null
 ): CurationBadgeMeta {
   if (!curation) {
     return {

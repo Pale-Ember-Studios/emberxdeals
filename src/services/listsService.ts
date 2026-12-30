@@ -22,13 +22,15 @@ import {
   LIST_DESC_MAX,
   LIST_NAME_MAX,
   LIST_NAME_MIN,
-  PRODUCT_ID_MAX,
   VALID_ID_REGEX,
   type ListAccent,
   type ListSystemKind,
   type UserList,
   type UserListItem,
 } from '../types/lists';
+import { sanitizeProductId } from '../utils/productId';
+
+export { sanitizeProductId };
 
 function requireDb(): Firestore {
   if (!db) {
@@ -50,11 +52,6 @@ function toMillis(value: unknown): number {
     return (value as { toMillis: () => number }).toMillis();
   }
   return Date.now();
-}
-
-export function sanitizeProductId(raw: string): string {
-  const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, PRODUCT_ID_MAX);
-  return cleaned || 'unknown_product';
 }
 
 function sanitizeText(raw: string, maxLen: number): string {
