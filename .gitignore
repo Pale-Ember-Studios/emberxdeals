@@ -8,3 +8,5 @@ coverage/
 !.env.example
 firebase-applet-config.json
 
+# Capturas y archivos pegados en AI Studio: Vercel los publicaría en la web
+public/assets/aistudio/

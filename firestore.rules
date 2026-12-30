@@ -192,6 +192,19 @@ service cloud.firestore {
         );
     }
 
+    function isValidCatalogSnapshot(data) {
+      return data.keys().hasAll(['schemaVersion', 'count', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['schemaVersion', 'count', 'payload', 'updatedAt'])
+        && data.schemaVersion is int
+        && data.schemaVersion >= 1
+        && data.count is int
+        && data.count >= 0
+        && data.payload is string
+        && data.payload.size() >= 2
+        && data.payload.size() <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
     function parentUserExists(userId) {
       return exists(/databases/$(database)/documents/users/$(userId))
         || existsAfter(/databases/$(database)/documents/users/$(userId));
@@ -375,6 +388,23 @@ service cloud.firestore {
 
       allow delete: if isAdmin()
         && isValidProductId(productId);
+    }
+
+    // -------------------------------------------------------------------------
+    // /catalogSnapshots/playAnywhere — Single-document public copy of all curations
+    // (1 read per visit instead of one read per curated game)
+    // -------------------------------------------------------------------------
+    match /catalogSnapshots/{snapshotId} {
+      allow get: if snapshotId == 'playAnywhere';
+
+      allow list: if false;
+
+      allow create, update: if isAdmin()
+        && snapshotId == 'playAnywhere'
+        && isValidCatalogSnapshot(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
     }
   }
 }

@@ -236,6 +236,40 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "CatalogSnapshot": {
+      "title": "CatalogSnapshot",
+      "description": "Copia pública y compacta de toda la curación en un solo documento, publicada por el administrador.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Versión del formato de payload."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Cantidad de juegos curados incluidos."
+        },
+        "payload": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000000,
+          "description": "JSON [[productId, banderas, nota?], ...]; banderas: 1 Cross-Buy, 2 Cross-Save, 4 logros compartidos."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de última publicación asignada por servidor."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "count",
+        "payload",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -262,6 +296,12 @@
         "$ref": "#/entities/CatalogCuration"
       },
       "description": "Capa pública (sin PII) de curación manual Play Anywhere editable únicamente por el administrador principal."
+    },
+    "/catalogSnapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogSnapshot"
+      },
+      "description": "Documento único (playAnywhere) que leen los visitantes en lugar de la colección catalogCurations."
     }
   }
 }

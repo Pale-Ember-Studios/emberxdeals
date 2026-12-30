@@ -11,23 +11,36 @@ import { isFirebaseConfigured } from '../firebase';
 import {
   batchApplyCatalogCurations,
   deleteCatalogCuration,
+  publishCurationSnapshot,
   saveCatalogCuration,
   subscribeCatalogCurations,
+  subscribePublicCurations,
   type BulkCurationOperation,
 } from '../services/curationService';
 import { sanitizeProductId } from '../services/listsService';
-import {
-  ADMIN_EMAIL,
-  type CatalogCuration,
-  type CurationSaveInput,
-} from '../types/curation';
+import type { CatalogCuration, CurationSaveInput } from '../types/curation';
 import { useUserLists } from './UserListsContext';
+
+const RAW_ADMIN_EMAIL =
+  typeof import.meta.env.VITE_ADMIN_EMAIL === 'string' &&
+  import.meta.env.VITE_ADMIN_EMAIL.trim()
+    ? import.meta.env.VITE_ADMIN_EMAIL.trim()
+    : 'theneonspartan@gmail.com';
+
+const ADMIN_EMAIL = RAW_ADMIN_EMAIL.replace(/^["']+|["']+$/g, '')
+  .trim()
+  .toLowerCase();
+
+/** Agrupa cambios seguidos del administrador en una sola escritura de la copia pública. */
+const PUBLISH_DELAY_MS = 800;
 
 interface CurationContextValue {
   curationsMap: Map<string, CatalogCuration>;
   curationsList: CatalogCuration[];
   curationsLoading: boolean;
   curationsError: string | null;
+  /** Solo para el administrador: la copia que leen los visitantes no se pudo actualizar. */
+  publicCopyError: string | null;
   isAdmin: boolean;
   pendingProductIds: Set<string>;
   getCuration: (storeProductId: string) => CatalogCuration | undefined;
@@ -50,6 +63,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
     isFirebaseConfigured
   );
   const [curationsError, setCurationsError] = useState<string | null>(null);
+  const [publicCopyError, setPublicCopyError] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
   const [pendingProductIds, setPendingProductIds] = useState<Set<string>>(
     () => new Set()
@@ -69,38 +83,75 @@ export function CurationProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     let retryTimer: number | null = null;
+    let publishTimer: number | null = null;
+    let publishQueue: Promise<void> = Promise.resolve();
     setCurationsLoading(true);
 
-    const unsub = subscribeCatalogCurations(
-      (items) => {
-        if (cancelled) return;
-        setCurationsList(items);
-        setCurationsError(null);
-        setCurationsLoading(false);
-      },
-      () => {
-        if (cancelled) return;
-        if (retryTick < 1) {
-          retryTimer = window.setTimeout(() => {
-            if (!cancelled) setRetryTick((t) => t + 1);
-          }, 2500);
-          return;
-        }
-        setCurationsError(
-          'No se pudieron cargar las verificaciones de Play Anywhere. Verifica que las reglas de Firestore para catalogCurations estén publicadas en tu proyecto.'
-        );
-        setCurationsLoading(false);
+    const handleData = (items: CatalogCuration[]) => {
+      if (cancelled) return;
+      setCurationsList(items);
+      setCurationsError(null);
+      setCurationsLoading(false);
+    };
+
+    const handleError = () => {
+      if (cancelled) return;
+      if (retryTick < 1) {
+        retryTimer = window.setTimeout(() => {
+          if (!cancelled) setRetryTick((t) => t + 1);
+        }, 2500);
+        return;
       }
-    );
+      setCurationsError(
+        'No se pudieron cargar las verificaciones de Play Anywhere. Verifica que las reglas de Firestore para catalogCurations estén publicadas en tu proyecto.'
+      );
+      setCurationsLoading(false);
+    };
+
+    const publish = async (items: CatalogCuration[]) => {
+      try {
+        await publishCurationSnapshot(items);
+        if (!cancelled) setPublicCopyError(null);
+      } catch (error) {
+        console.error(
+          '[XPlay Anywhere Deals] No se pudo publicar la curación:',
+          error
+        );
+        if (cancelled) return;
+        const isDenied =
+          (error as { code?: string } | null)?.code === 'permission-denied';
+        setPublicCopyError(
+          isDenied
+            ? 'Falta publicar el archivo firestore.rules actual en Firebase. Hasta entonces, cada visita lee toda la curación y gasta más cuota de Firestore.'
+            : 'No se pudo actualizar la copia de la curación que ven los visitantes. Recarga la página para reintentar.'
+        );
+      }
+    };
+
+    // El administrador trabaja sobre la colección completa y mantiene al día la copia
+    // pública; al abrir la página también corrige cualquier diferencia que haya quedado.
+    const unsub = isAdmin
+      ? subscribeCatalogCurations((items, isServerState) => {
+          handleData(items);
+          if (cancelled || !isServerState) return;
+          if (publishTimer !== null) window.clearTimeout(publishTimer);
+          publishTimer = window.setTimeout(() => {
+            publishQueue = publishQueue.then(() => publish(items));
+          }, PUBLISH_DELAY_MS);
+        }, handleError)
+      : subscribePublicCurations(handleData, handleError);
 
     return () => {
       cancelled = true;
       if (retryTimer !== null) {
         window.clearTimeout(retryTimer);
       }
+      if (publishTimer !== null) {
+        window.clearTimeout(publishTimer);
+      }
       unsub();
     };
-  }, [authReady, retryTick]);
+  }, [authReady, isAdmin, retryTick]);
 
   const curationsMap = useMemo(() => {
     const map = new Map<string, CatalogCuration>();
@@ -248,6 +299,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
       curationsList,
       curationsLoading,
       curationsError,
+      publicCopyError,
       isAdmin,
       pendingProductIds,
       getCuration,
@@ -262,6 +314,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
       curationsList,
       curationsLoading,
       curationsError,
+      publicCopyError,
       isAdmin,
       pendingProductIds,
       getCuration,
