@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Perfil privado de un usuario autenticado con Google en XPlay Anywhere Deals.",
+      "description": "Perfil privado de un usuario autenticado con Google en EmberXDeals.",
       "type": "object",
       "properties": {
         "uid": {

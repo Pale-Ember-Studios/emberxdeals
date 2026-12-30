@@ -11,7 +11,7 @@
     "lint": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/**/*.test.*\"",
     "lint:rules": "eslint firestore.rules",
-    "test:rules": "npx --yes firebase-tools@14.27.0 emulators:exec --config firebase.emulators.json --only firestore --project demo-xdeals \"node --import tsx --test firestore.rules.test.ts\""
+    "test:rules": "npx --yes firebase-tools@14.27.0 emulators:exec --config firebase.emulators.json --only firestore --project demo-emberxdeals \"node --import tsx --test firestore.rules.test.ts\""
   },
   "dependencies": {
     "@supabase/postgrest-js": "^2.121.0",

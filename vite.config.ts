@@ -4,8 +4,13 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+// Dirección pública de la web, sin diagonal final. index.html la usa para la imagen que sale al compartir.
+process.env.VITE_SITE_URL ||= 'https://paleemberstudios.com/emberxdeals';
+
 export default defineConfig(() => {
   return {
+    // Carpeta donde vive la web. En GitHub Pages es /emberxdeals/; en Vercel y en local, la raíz.
+    base: process.env.BASE_PATH || '/',
     plugins: [
       react(),
       tailwindcss(),

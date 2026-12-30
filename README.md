@@ -1,6 +1,6 @@
 # EmberXDeals
 
-Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas, mínimos históricos, Game Pass y compatibilidad con portátiles. La web está en [xdeals.oceiros.com](https://xdeals.oceiros.com).
+Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas, mínimos históricos, Game Pass y compatibilidad con portátiles. La web está en [paleemberstudios.com/emberxdeals](https://paleemberstudios.com/emberxdeals/).
 
 ## Qué puedes hacer
 
@@ -17,7 +17,7 @@ Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas
 |---|---|
 | `scripts/sync-xbox.mjs` | Cada día lee el catálogo de Xbox y guarda los precios en Supabase. Lo ejecuta GitHub Actions, programado a las 6:17 a. m. (CDMX), aunque GitHub suele iniciarlo varias horas después. |
 | Supabase | Guarda juegos, precios e historial. La web solo puede leer. |
-| `src/` | La web (React y Vite), publicada en Vercel. |
+| `src/` | La web (React y Vite), publicada en GitHub Pages. |
 | Firebase | Inicio de sesión con Google, listas personales y curación del catálogo. |
 
 La curación indica si Play Anywhere se cumple de verdad en cada juego. Solo la edita la cuenta administradora. Los visitantes leen una copia en un único documento para gastar poca cuota de Firestore.
@@ -47,7 +47,7 @@ Necesitas cuentas de Supabase, Firebase, GitHub y un servicio para publicar la w
 1. **Supabase.** Crea un proyecto y ejecuta `supabase/schema.sql` en el SQL Editor.
 2. **Firebase.** Crea una aplicación web, activa el inicio de sesión con Google, agrega tu dominio a los autorizados y crea una base de datos de Firestore. Pon tu correo de administrador en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica esas reglas.
 3. **GitHub.** Agrega los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Settings > Secrets and variables > Actions. En un fork, activa también los workflows en la pestaña Actions. Ejecuta el sync a mano la primera vez para llenar el catálogo.
-4. **La web.** Publícala con las variables `VITE_*` de `.env.example`. Nunca pongas ahí `SUPABASE_SERVICE_ROLE_KEY`: es la llave que permite modificar los precios.
+4. **La web.** Publícala con las variables `VITE_*` de `.env.example`. Si va dentro de una carpeta del dominio, pon esa carpeta en `BASE_PATH` (por ejemplo, `/emberxdeals/`) y la dirección completa en `VITE_SITE_URL`. Nunca pongas ahí `SUPABASE_SERVICE_ROLE_KEY`: es la llave que permite modificar los precios.
 
 ## Pruebas
 
@@ -60,6 +60,14 @@ Necesitas cuentas de Supabase, Firebase, GitHub y un servicio para publicar la w
 | `npm run build` | Que la web compile |
 
 GitHub las ejecuta en cada pull request y en `main`.
+
+## Publicación
+
+`.github/workflows/pages.yml` publica la web en `paleemberstudios.com/emberxdeals` con cada cambio en `main`, solo desde `Pale-Ember-Studios/emberxdeals`. Necesita:
+
+- Settings > Pages > Source: **GitHub Actions**.
+- Settings > Secrets and variables > Actions > **Variables**: las `VITE_*` que lista el workflow. Son públicas. `SUPABASE_SERVICE_ROLE_KEY` nunca va ahí, solo en Secrets.
+- `paleemberstudios.com` en Firebase > Authentication > Settings > Dominios autorizados.
 
 ## Tareas comunes
 

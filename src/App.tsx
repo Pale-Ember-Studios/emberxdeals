@@ -45,7 +45,7 @@ const AdminCurationPanel = lazy(() =>
 );
 
 const PAGE_SIZE = 60;
-const SIDEBAR_STORAGE_KEY = 'xdeals_mx_sidebar_open';
+const SIDEBAR_STORAGE_KEY = 'emberxdeals_sidebar_open';
 
 function getInitialSidebarState(): boolean {
   try {

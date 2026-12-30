@@ -1,5 +1,5 @@
 /**
- * XDeals MX - Recolector exclusivo del catálogo completo Xbox Play Anywhere MX (MXN)
+ * EmberXDeals - Recolector exclusivo del catálogo completo Xbox Play Anywhere MX (MXN)
  *
  * Estrategia de descubrimiento para cubrir los ~2,912+ títulos oficiales:
  *   1. Captura de sesión real con Playwright Chromium sobre
@@ -2498,7 +2498,7 @@ export function describeSupabaseKey(key) {
 
 async function main() {
   console.log('===========================================================');
-  console.log('XDeals MX - Sincronización Exclusiva Xbox Play Anywhere MX');
+  console.log('EmberXDeals - Sincronización Exclusiva Xbox Play Anywhere MX');
   console.log(`Fecha UTC: ${new Date().toISOString()}`);
   console.log('===========================================================');
 

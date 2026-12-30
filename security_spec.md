@@ -1,4 +1,4 @@
-# Security Specification — XPlay Anywhere Deals (Firestore)
+# Security Specification — EmberXDeals (Firestore)
 
 ## 1. Data Invariants
 
