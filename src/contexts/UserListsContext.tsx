@@ -147,7 +147,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
         await service.ensureUserProfileAndDefaultLists(user);
       } catch (err) {
         if (cancelled) return;
-        console.error('[XPlay Anywhere Deals] Error inicializando perfil:', err);
+        console.error('[EmberXDeals] Error inicializando perfil:', err);
         setListsError(
           'No se pudo inicializar tu cuenta en la nube. Intenta recargar la página.'
         );

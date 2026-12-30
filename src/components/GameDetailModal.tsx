@@ -58,10 +58,10 @@ interface GameDetailModalProps {
 
 function HistoryPlaceholder() {
   return (
-    <div className="flex h-72 items-center justify-center rounded-lg border border-[#2B303B]/60 bg-[#1A1D22]/40">
+    <div className="flex h-72 items-center justify-center rounded-lg border border-[#38424A]/60 bg-[#242A2F]/40">
       <div className="space-y-2 text-center">
-        <div className="mx-auto h-5 w-36 animate-pulse rounded bg-[#2B303B]" />
-        <div className="mx-auto h-3 w-48 animate-pulse rounded bg-[#2B303B]/60" />
+        <div className="mx-auto h-5 w-36 animate-pulse rounded bg-[#38424A]" />
+        <div className="mx-auto h-3 w-48 animate-pulse rounded bg-[#38424A]/60" />
       </div>
     </div>
   );
@@ -253,18 +253,18 @@ export function GameDetailModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none sm:max-h-[92vh]"
+        className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#38424A] bg-[#242A2F] shadow-2xl outline-none sm:max-h-[92vh]"
       >
         {/* Encabezado */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#2B303B] px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[#38424A] px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="min-w-0">
             <h2
               id="modal-game-title"
-              className="truncate font-display text-base font-bold text-[#F2F4F7] sm:text-xl"
+              className="truncate font-display text-base font-bold text-[#F7F6F3] sm:text-xl"
             >
               {deal.title}
             </h2>
-            <p className="mt-0.5 truncate text-[11px] text-[#A3AAB5] sm:text-xs">
+            <p className="mt-0.5 truncate text-[11px] text-[#ACAFAF] sm:text-xs">
               <span>{deal.publisher}</span>
               {deal.releaseDate && (
                 <>
@@ -281,7 +281,7 @@ export function GameDetailModal({
               type="button"
               onClick={() => onShare(deal)}
               aria-label={`Compartir enlace de ${deal.title}`}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-xs font-medium text-[#A3AAB5] transition-colors hover:border-[#3A404E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:px-3"
+              className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-[#38424A] bg-[#2E363C] px-2 text-xs font-medium text-[#ACAFAF] transition-colors hover:border-[#56626A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:px-3"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Compartir</span>
@@ -290,7 +290,7 @@ export function GameDetailModal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar detalle del juego"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2B303B] bg-[#22262E] text-[#A3AAB5] transition-colors hover:border-[#3A404E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:w-9"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38424A] bg-[#2E363C] text-[#ACAFAF] transition-colors hover:border-[#56626A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:w-9"
             >
               <X className="h-4 w-4" />
             </button>
@@ -303,7 +303,7 @@ export function GameDetailModal({
             {/* Columna izquierda: Portada, insignias, CTA, listas y compatibilidad */}
             <div className="space-y-4 lg:col-span-5">
               {/* Portada */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#2B303B] bg-[#121417]">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#38424A] bg-[#161517]">
                 <GameCover
                   src={deal.coverUrl}
                   title={deal.title}
@@ -311,7 +311,7 @@ export function GameDetailModal({
                   width={960}
                 />
                 {deal.bestDiscountPercent > 0 && (
-                  <span className="absolute right-3 top-3 rounded-md bg-[#107C10] px-2.5 py-1 text-sm font-bold text-white shadow-md tabular-nums">
+                  <span className="absolute right-3 top-3 rounded-md bg-[#99592F] px-2.5 py-1 text-sm font-bold text-white shadow-md tabular-nums">
                     -{deal.bestDiscountPercent}%
                   </span>
                 )}
@@ -326,24 +326,24 @@ export function GameDetailModal({
                   showOfficialLabel
                 />
                 {deal.isGamePass && (
-                  <span className="inline-flex items-center rounded-md bg-[#1D2C24] px-2.5 py-1 text-xs font-medium text-[#78C894]">
+                  <span className="inline-flex items-center rounded-md bg-[#343E45] px-2.5 py-1 text-xs font-medium text-[#D7D6D3]">
                     Incluido en Game Pass
                   </span>
                 )}
                 {hasGpDeal && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1D2C24] px-2.5 py-1 text-xs font-medium text-[#78C894]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#46372F] px-2.5 py-1 text-xs font-medium text-[#E0A27A]">
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Oferta con Game Pass</span>
                   </span>
                 )}
                 {deal.isHistoricalLow && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#2D271C] px-2.5 py-1 text-xs font-medium text-[#DFB76A]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#46372F] px-2.5 py-1 text-xs font-medium text-[#E8B08A]">
                     <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Mínimo histórico público</span>
                   </span>
                 )}
                 {deal.isGamePassHistoricalLow && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1D2C24] px-2.5 py-1 text-xs font-medium text-[#78C894]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#46372F] px-2.5 py-1 text-xs font-medium text-[#E0A27A]">
                     <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Mínimo histórico con Game Pass</span>
                   </span>
@@ -356,16 +356,16 @@ export function GameDetailModal({
                   href={deal.storeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#107C10] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:flex-1"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#99592F] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#A9653A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:flex-1"
                 >
                   <span>Ver en Xbox Store</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
 
                 {deal.bestDiscountPercent > 0 && activeDealEnd && (
-                  <div className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#20242C] px-3 text-xs text-[#A3AAB5] tabular-nums">
+                  <div className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#2D343A] px-3 text-xs text-[#ACAFAF] tabular-nums">
                     <Calendar
-                      className="h-3.5 w-3.5 text-[#78C894]"
+                      className="h-3.5 w-3.5 text-[#E0A27A]"
                       aria-hidden="true"
                     />
                     <span>Hasta {formatSpanishDate(activeDealEnd)}</span>
@@ -374,9 +374,9 @@ export function GameDetailModal({
               </div>
 
               {/* Bloque dedicado: Tus listas */}
-              <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
+              <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F2F4F7]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F7F6F3]">
                     <Bookmark
                       className="h-3.5 w-3.5 text-[#7EAAD8]"
                       aria-hidden="true"
@@ -384,7 +384,7 @@ export function GameDetailModal({
                     <span>Tus listas</span>
                   </div>
                   {user && memberListIds && memberListIds.size > 0 && (
-                    <span className="text-[11px] text-[#78C894] tabular-nums">
+                    <span className="text-[11px] text-[#E0A27A] tabular-nums">
                       En {memberListIds.size}{' '}
                       {memberListIds.size === 1 ? 'lista' : 'listas'}
                     </span>
@@ -393,7 +393,7 @@ export function GameDetailModal({
 
                 {!user ? (
                   <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs text-[#A3AAB5]">
+                    <p className="text-xs text-[#ACAFAF]">
                       Inicia sesión con Google para guardar este juego.
                     </p>
                     <button
@@ -402,13 +402,13 @@ export function GameDetailModal({
                       onClick={() => {
                         void signInWithGoogle();
                       }}
-                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#22262E] px-3 text-xs font-semibold text-[#F2F4F7] transition-colors hover:bg-[#2B303B] disabled:opacity-60"
+                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2E363C] px-3 text-xs font-semibold text-[#F7F6F3] transition-colors hover:bg-[#38424A] disabled:opacity-60"
                     >
                       {isSigningIn ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#78C894]" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E0A27A]" />
                       ) : (
                         <LogIn
-                          className="h-3.5 w-3.5 text-[#78C894]"
+                          className="h-3.5 w-3.5 text-[#E0A27A]"
                           aria-hidden="true"
                         />
                       )}
@@ -436,10 +436,10 @@ export function GameDetailModal({
                                 title: deal.title,
                               })
                             }
-                            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] ${
+                            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                               checked
                                 ? `${accentMeta.softBgClass} ${accentMeta.softTextClass}`
-                                : 'bg-[#22262E] text-[#D1D5DB] hover:bg-[#2B303B] hover:text-white'
+                                : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#38424A] hover:text-white'
                             }`}
                           >
                             {isPending ? (
@@ -471,18 +471,18 @@ export function GameDetailModal({
                         onChange={(e) => setNewListName(e.target.value)}
                         placeholder="Crear lista y agregar juego..."
                         aria-label="Crear nueva lista y agregar este juego"
-                        className="h-8 min-w-0 flex-1 rounded-lg border border-[#2B303B] bg-[#1A1D22] px-2.5 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-[#38424A] bg-[#242A2F] px-2.5 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={!newListName.trim() || isCreatingList}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#22262E] px-2.5 text-xs font-semibold text-[#F2F4F7] transition-colors hover:bg-[#2B303B] disabled:opacity-40"
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#2E363C] px-2.5 text-xs font-semibold text-[#F7F6F3] transition-colors hover:bg-[#38424A] disabled:opacity-40"
                       >
                         {isCreatingList ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
                           <Plus
-                            className="h-3.5 w-3.5 text-[#78C894]"
+                            className="h-3.5 w-3.5 text-[#E0A27A]"
                             aria-hidden="true"
                           />
                         )}
@@ -507,11 +507,11 @@ export function GameDetailModal({
                     />
                     <span>{handheldMeta.drawerTitle}</span>
                   </div>
-                  <span className="text-[11px] font-medium text-[#8C94A3]">
+                  <span className="text-[11px] font-medium text-[#9CA1A3]">
                     PC Handheld · ROG Xbox Ally
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#C9CFD9]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#C8C9C7]">
                   {handheldMeta.drawerDescription}
                 </p>
               </div>
@@ -530,7 +530,7 @@ export function GameDetailModal({
                     />
                     <span>{curationMeta.fullLabel}</span>
                   </div>
-                  <span className="text-[11px] font-medium text-[#8C94A3]">
+                  <span className="text-[11px] font-medium text-[#9CA1A3]">
                     Xbox + PC
                   </span>
                 </div>
@@ -561,18 +561,18 @@ export function GameDetailModal({
                   ).map((pillar) => (
                     <div
                       key={pillar.label}
-                      className="flex flex-col items-center justify-center rounded-lg bg-[#14171C]/80 px-2 py-2 text-center"
+                      className="flex flex-col items-center justify-center rounded-lg bg-[#1B1B1E]/80 px-2 py-2 text-center"
                     >
-                      <span className="text-[10px] font-medium text-[#9AA2B0]">
+                      <span className="text-[10px] font-medium text-[#A5A9AA]">
                         {pillar.label}
                       </span>
                       <span
                         className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${
                           pillar.value === true
-                            ? 'text-[#78C894]'
+                            ? 'text-[#E0A27A]'
                             : pillar.value === false
                               ? 'text-[#DF8E92]'
-                              : 'text-[#9AA2B0]'
+                              : 'text-[#A5A9AA]'
                         }`}
                       >
                         {pillar.value === true ? (
@@ -599,13 +599,13 @@ export function GameDetailModal({
                   ))}
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-[#C9CFD9]">
+                <p className="mt-2 text-xs leading-relaxed text-[#C8C9C7]">
                   {curationMeta.description}
                 </p>
 
                 {activeCuration?.note && (
-                  <p className="mt-2 rounded-lg bg-[#14171C]/90 px-2.5 py-2 text-xs leading-relaxed text-[#E5E7EB]">
-                    <span className="font-semibold text-[#A3AAB5]">Nota: </span>
+                  <p className="mt-2 rounded-lg bg-[#1B1B1E]/90 px-2.5 py-2 text-xs leading-relaxed text-[#E8E7E4]">
+                    <span className="font-semibold text-[#ACAFAF]">Nota: </span>
                     {activeCuration.note}
                   </p>
                 )}
@@ -615,17 +615,17 @@ export function GameDetailModal({
               {isAdmin && (
                 <form
                   onSubmit={handleSaveCustomCuration}
-                  className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5"
+                  className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F2F4F7]">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F7F6F3]">
                       <ShieldCheck
-                        className="h-3.5 w-3.5 text-[#78C894]"
+                        className="h-3.5 w-3.5 text-[#E0A27A]"
                         aria-hidden="true"
                       />
                       <span>Curación rápida (Admin)</span>
                     </div>
-                    <span className="font-mono text-[10px] text-[#747C89]">
+                    <span className="font-mono text-[10px] text-[#8F9598]">
                       {cleanProductId}
                     </span>
                   </div>
@@ -636,7 +636,7 @@ export function GameDetailModal({
                       type="button"
                       disabled={isSavingCuration}
                       onClick={() => void handleApplyPreset('verified')}
-                      className="inline-flex h-7 items-center gap-1 rounded-md bg-[#1D2C24] px-2 text-[11px] font-medium text-[#78C894] transition-colors hover:bg-[#24392E] disabled:opacity-50"
+                      className="inline-flex h-7 items-center gap-1 rounded-md bg-[#46372F] px-2 text-[11px] font-medium text-[#E0A27A] transition-colors hover:bg-[#54433A] disabled:opacity-50"
                     >
                       <BadgeCheck className="h-3 w-3" />
                       <span>Verificado</span>
@@ -653,7 +653,7 @@ export function GameDetailModal({
                       type="button"
                       disabled={isSavingCuration}
                       onClick={() => void handleApplyPreset('only_cross_save')}
-                      className="inline-flex h-7 items-center rounded-md bg-[#1E2733] px-2 text-[11px] font-medium text-[#8DB4E2] transition-colors hover:bg-[#263242] disabled:opacity-50"
+                      className="inline-flex h-7 items-center rounded-md bg-[#2A3A4A] px-2 text-[11px] font-medium text-[#8DB4E2] transition-colors hover:bg-[#263242] disabled:opacity-50"
                     >
                       Solo Cross-Save
                     </button>
@@ -711,8 +711,8 @@ export function GameDetailModal({
                         onClick={flag.toggle}
                         className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors disabled:opacity-40 ${
                           flag.checked
-                            ? 'bg-[#222B26] text-[#78C894]'
-                            : 'bg-[#22262E] text-[#9AA2B0] hover:text-white'
+                            ? 'bg-[#3A302C] text-[#E0A27A]'
+                            : 'bg-[#2E363C] text-[#A5A9AA] hover:text-white'
                         }`}
                       >
                         {flag.checked ? (
@@ -734,7 +734,7 @@ export function GameDetailModal({
                       onChange={(e) => setDraftNote(e.target.value)}
                       placeholder="Nota pública breve (opcional)..."
                       aria-label="Nota pública de verificación Play Anywhere"
-                      className="h-8 w-full rounded-lg border border-[#2B303B] bg-[#1A1D22] px-2.5 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                      className="h-8 w-full rounded-lg border border-[#38424A] bg-[#242A2F] px-2.5 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                     />
                   </div>
 
@@ -747,13 +747,13 @@ export function GameDetailModal({
                         onClick={() =>
                           void resetCuration(cleanProductId, deal.title)
                         }
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#22262E] px-2.5 text-xs font-medium text-[#A3AAB5] transition-colors hover:bg-[#2B303B] hover:text-white disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2E363C] px-2.5 text-xs font-medium text-[#ACAFAF] transition-colors hover:bg-[#38424A] hover:text-white disabled:opacity-50"
                       >
                         <RotateCcw className="h-3 w-3" />
                         <span>Sin comprobar</span>
                       </button>
                     ) : (
-                      <span className="text-[11px] text-[#747C89]">
+                      <span className="text-[11px] text-[#8F9598]">
                         {draftNote.length}/{CURATION_NOTE_MAX}
                       </span>
                     )}
@@ -761,7 +761,7 @@ export function GameDetailModal({
                     <button
                       type="submit"
                       disabled={isSavingCuration}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#107C10] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#99592F] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] disabled:opacity-50"
                     >
                       {isSavingCuration ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -779,14 +779,14 @@ export function GameDetailModal({
             <div className="space-y-4 lg:col-span-7">
               {/* Aviso contextual si la oferta requiere Game Pass */}
               {hasGpDeal && deal.gamePassPrice !== null && (
-                <div className="rounded-xl bg-[#1D2C24] p-3.5">
-                  <p className="text-xs leading-relaxed text-[#D8E8DE]">
+                <div className="rounded-xl bg-[#46372F] p-3.5">
+                  <p className="text-xs leading-relaxed text-[#E8E7E4]">
                     Descuento exclusivo para suscriptores de{' '}
                     <span className="font-semibold text-white">
                       Xbox Game Pass
                     </span>{' '}
                     a{' '}
-                    <span className="font-semibold text-[#78C894] tabular-nums">
+                    <span className="font-semibold text-[#E0A27A] tabular-nums">
                       {formatMxn(deal.gamePassPrice)}
                     </span>
                     . Sin suscripción, el precio público actual es{' '}
@@ -812,14 +812,14 @@ export function GameDetailModal({
               {isComingSoon || isBundleOnly ? (
                 <section
                   aria-label="Disponibilidad en tienda"
-                  className="rounded-xl border border-[#2B303B] bg-[#14171C] p-5"
+                  className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-5"
                 >
-                  <p className="font-display text-sm font-bold text-[#F2F4F7]">
+                  <p className="font-display text-sm font-bold text-[#F7F6F3]">
                     {isComingSoon
                       ? 'Próximamente en Xbox México'
                       : 'No disponible por separado'}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#A3AAB5]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#ACAFAF]">
                     {isComingSoon
                       ? deal.releaseDate
                         ? `Este título Play Anywhere todavía no tiene precio individual de venta. Fecha de lanzamiento registrada: ${formatSpanishDate(deal.releaseDate)}.`
@@ -835,28 +835,28 @@ export function GameDetailModal({
                     }`}
                   >
                     {/* Precio público actual */}
-                    <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
-                      <p className="text-xs text-[#A3AAB5]">
+                    <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
+                      <p className="text-xs text-[#ACAFAF]">
                         Precio público actual
                       </p>
                       <p
                         className={`mt-1.5 font-display text-lg font-bold tabular-nums ${
-                          isFree ? 'text-[#7EAAD8]' : 'text-[#78C894]'
+                          isFree ? 'text-[#7EAAD8]' : 'text-[#F7F6F3]'
                         }`}
                       >
                         {isFree ? 'Gratis' : formatMxn(deal.currentPrice)}
                       </p>
                       {isFree ? (
-                        <p className="mt-1 text-[11px] text-[#747C89]">
+                        <p className="mt-1 text-[11px] text-[#8F9598]">
                           Descarga sin costo
                         </p>
                       ) : publicSavings > 0 ? (
-                        <p className="mt-1 text-[11px] text-[#78C894] tabular-nums">
+                        <p className="mt-1 text-[11px] text-[#E0A27A] tabular-nums">
                           Ahorras {formatMxn(publicSavings)} (-
                           {deal.discountPercent}%)
                         </p>
                       ) : (
-                        <p className="mt-1 text-[11px] text-[#747C89] tabular-nums">
+                        <p className="mt-1 text-[11px] text-[#8F9598] tabular-nums">
                           Lista oficial: {formatMxn(deal.basePrice)}
                         </p>
                       )}
@@ -864,7 +864,7 @@ export function GameDetailModal({
 
                     {/* Precio con Game Pass */}
                     {hasAnyGpPricingInfo && (
-                      <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
+                      <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
                         <p className="text-xs text-[#7EAAD8]">
                           Precio con Game Pass
                         </p>
@@ -874,12 +874,12 @@ export function GameDetailModal({
                             : 'Sin oferta GP hoy'}
                         </p>
                         {hasGpDeal && gpSavings > 0 ? (
-                          <p className="mt-1 text-[11px] text-[#78C894] tabular-nums">
+                          <p className="mt-1 text-[11px] text-[#E0A27A] tabular-nums">
                             Ahorras {formatMxn(gpSavings)} (-
                             {deal.gamePassDiscountPercent}%)
                           </p>
                         ) : (
-                          <p className="mt-1 text-[11px] text-[#747C89]">
+                          <p className="mt-1 text-[11px] text-[#8F9598]">
                             Aplica el precio público vigente
                           </p>
                         )}
@@ -888,26 +888,26 @@ export function GameDetailModal({
 
                     {/* Precio base (cuando no hay oferta GP) */}
                     {!hasAnyGpPricingInfo && (
-                      <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
-                        <p className="text-xs text-[#A3AAB5]">Precio base</p>
-                        <p className="mt-1.5 font-display text-lg font-bold text-[#F2F4F7] tabular-nums">
+                      <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
+                        <p className="text-xs text-[#ACAFAF]">Precio base</p>
+                        <p className="mt-1.5 font-display text-lg font-bold text-[#F7F6F3] tabular-nums">
                           {isFree ? 'Gratis' : formatMxn(deal.basePrice)}
                         </p>
-                        <p className="mt-1 text-[11px] text-[#747C89]">
+                        <p className="mt-1 text-[11px] text-[#8F9598]">
                           Lista oficial MX
                         </p>
                       </div>
                     )}
 
                     {/* Mínimo histórico público */}
-                    <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
-                      <p className="text-xs text-[#A3AAB5]">
+                    <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
+                      <p className="text-xs text-[#ACAFAF]">
                         Mínimo histórico público
                       </p>
-                      <p className="mt-1.5 font-display text-lg font-bold text-[#DFB76A] tabular-nums">
+                      <p className="mt-1.5 font-display text-lg font-bold text-[#E0A27A] tabular-nums">
                         {isFree ? 'Gratis' : formatMxn(deal.lowestPrice)}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#A3AAB5]">
+                      <p className="mt-1 text-[11px] text-[#ACAFAF]">
                         {isFree
                           ? 'Siempre gratuito'
                           : deal.isHistoricalLow
@@ -918,16 +918,16 @@ export function GameDetailModal({
 
                     {/* Mínimo histórico con Game Pass */}
                     {hasAnyGpPricingInfo && (
-                      <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-3.5">
-                        <p className="text-xs text-[#A3AAB5]">
+                      <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3.5">
+                        <p className="text-xs text-[#ACAFAF]">
                           Mínimo histórico Game Pass
                         </p>
-                        <p className="mt-1.5 font-display text-lg font-bold text-[#78C894] tabular-nums">
+                        <p className="mt-1.5 font-display text-lg font-bold text-[#E0A27A] tabular-nums">
                           {deal.lowestGamePassPrice !== null
                             ? formatMxn(deal.lowestGamePassPrice)
                             : 'Sin registro'}
                         </p>
-                        <p className="mt-1 text-[11px] text-[#A3AAB5]">
+                        <p className="mt-1 text-[11px] text-[#ACAFAF]">
                           {deal.isGamePassHistoricalLow
                             ? 'Igualado hoy con Game Pass'
                             : 'Mejor oferta exclusiva GP'}
@@ -942,7 +942,7 @@ export function GameDetailModal({
                 className={`text-[11px] ${
                   isStalePrice(deal.updatedAt)
                     ? 'text-[#DFB76A]'
-                    : 'text-[#747C89]'
+                    : 'text-[#8F9598]'
                 }`}
               >
                 Precio revisado {formatTimeAgo(deal.updatedAt)}
@@ -954,13 +954,13 @@ export function GameDetailModal({
               {isAvailable && (
                 <section
                   aria-label="Historial de precios"
-                  className="rounded-xl border border-[#2B303B] bg-[#14171C] p-4"
+                  className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-4"
                 >
                   <div className="mb-3 flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold text-[#F2F4F7]">
+                    <h3 className="font-display text-sm font-bold text-[#F7F6F3]">
                       Historial de precios (MXN)
                     </h3>
-                    <span className="text-[11px] text-[#A3AAB5] tabular-nums">
+                    <span className="text-[11px] text-[#ACAFAF] tabular-nums">
                       {isLoadingHistory
                         ? 'Cargando historial…'
                         : `${historyPoints.length} ${
@@ -979,7 +979,7 @@ export function GameDetailModal({
                       failed={
                         <p
                           role="alert"
-                          className="flex h-72 items-center justify-center rounded-lg border border-[#2B303B]/60 bg-[#1A1D22]/40 px-6 text-center text-xs text-[#A3AAB5]"
+                          className="flex h-72 items-center justify-center rounded-lg border border-[#38424A]/60 bg-[#242A2F]/40 px-6 text-center text-xs text-[#ACAFAF]"
                         >
                           No se pudo cargar la gráfica. Recarga la página para
                           verla.

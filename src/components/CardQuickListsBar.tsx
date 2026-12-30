@@ -198,7 +198,7 @@ export function CardQuickListsBar({
   return (
     <div
       ref={containerRef}
-      className="relative rounded-b-[11px] border-t border-[#2B303B] bg-[#16191E] px-1.5 py-1.5 sm:px-2.5 sm:py-2"
+      className="relative rounded-b-[11px] border-t border-[#38424A] bg-[#20252A] px-1.5 py-1.5 sm:px-2.5 sm:py-2"
     >
       <div className="flex items-center gap-1 sm:gap-1.5">
         {/* Botón rápido 1: Ya lo tengo */}
@@ -215,10 +215,10 @@ export function CardQuickListsBar({
           onClick={() => {
             void handleToggleOwned();
           }}
-          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] disabled:opacity-60 sm:h-8 sm:rounded-lg sm:px-2 ${
+          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] disabled:opacity-60 sm:h-8 sm:rounded-lg sm:px-2 ${
             isOwned
-              ? 'bg-[#1D2C24] text-[#78C894] hover:bg-[#24382D]'
-              : 'bg-[#20242C] text-[#A3AAB5] hover:bg-[#282D37] hover:text-[#F2F4F7]'
+              ? 'bg-[#46372F] text-[#E0A27A] hover:bg-[#54433A]'
+              : 'bg-[#2D343A] text-[#ACAFAF] hover:bg-[#364047] hover:text-[#F7F6F3]'
           }`}
         >
           {ownedPending ? (
@@ -249,10 +249,10 @@ export function CardQuickListsBar({
           onClick={() => {
             void handleToggleWishlist();
           }}
-          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] disabled:opacity-60 sm:h-8 sm:rounded-lg sm:px-2 ${
+          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] disabled:opacity-60 sm:h-8 sm:rounded-lg sm:px-2 ${
             isWishlisted
-              ? 'bg-[#202935] text-[#7EAAD8] hover:bg-[#273342]'
-              : 'bg-[#20242C] text-[#A3AAB5] hover:bg-[#282D37] hover:text-[#F2F4F7]'
+              ? 'bg-[#2A3A4A] text-[#7EAAD8] hover:bg-[#273342]'
+              : 'bg-[#2D343A] text-[#ACAFAF] hover:bg-[#364047] hover:text-[#F7F6F3]'
           }`}
         >
           {wishlistPending ? (
@@ -283,10 +283,10 @@ export function CardQuickListsBar({
               : 'Añadir a cualquier lista'
           }
           onClick={() => setIsPopoverOpen((prev) => !prev)}
-          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-8 sm:flex-none sm:shrink-0 sm:rounded-lg sm:px-2 ${
+          className={`inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-8 sm:flex-none sm:shrink-0 sm:rounded-lg sm:px-2 ${
             customSavedCount > 0 || isPopoverOpen
-              ? 'bg-[#262B35] text-[#F2F4F7] hover:bg-[#2E3440]'
-              : 'bg-[#20242C] text-[#A3AAB5] hover:bg-[#282D37] hover:text-[#F2F4F7]'
+              ? 'bg-[#333C43] text-[#F7F6F3] hover:bg-[#3F4A52]'
+              : 'bg-[#2D343A] text-[#ACAFAF] hover:bg-[#364047] hover:text-[#F7F6F3]'
           }`}
         >
           {customSavedCount > 0 ? (
@@ -299,7 +299,7 @@ export function CardQuickListsBar({
           )}
           <span className="hidden sm:inline">Listas</span>
           {customSavedCount > 0 && (
-            <span className="rounded bg-[#1A1D22] px-1 py-0.25 text-[9.5px] font-bold text-[#7EAAD8] tabular-nums sm:text-[10px]">
+            <span className="rounded bg-[#242A2F] px-1 py-0.25 text-[9.5px] font-bold text-[#7EAAD8] tabular-nums sm:text-[10px]">
               {customSavedCount}
             </span>
           )}
@@ -317,24 +317,24 @@ export function CardQuickListsBar({
           <div
             role="dialog"
             aria-label={`Listas para ${title}`}
-            className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-sm overflow-hidden rounded-xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl sm:absolute sm:inset-auto sm:bottom-full sm:right-0 sm:z-30 sm:mx-0 sm:mb-2 sm:w-64 sm:max-w-none"
+            className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-sm overflow-hidden rounded-xl border border-[#38424A] bg-[#242A2F] shadow-2xl sm:absolute sm:inset-auto sm:bottom-full sm:right-0 sm:z-30 sm:mx-0 sm:mb-2 sm:w-64 sm:max-w-none"
           >
             {!user ? (
               <div className="p-3.5">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#F2F4F7]">
+                  <p className="text-xs font-semibold text-[#F7F6F3]">
                     Guarda juegos en tus listas
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsPopoverOpen(false)}
                     aria-label="Cerrar selector de listas"
-                    className="-mr-1 -mt-1 rounded p-1 text-[#8C94A3] hover:text-white sm:hidden"
+                    className="-mr-1 -mt-1 rounded p-1 text-[#9CA1A3] hover:text-white sm:hidden"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#A3AAB5]">
+                <p className="mt-1 text-[11px] leading-relaxed text-[#ACAFAF]">
                   Inicia sesión con Google para marcar los que ya tienes, guardar
                   deseados o crear listas por saga.
                 </p>
@@ -344,7 +344,7 @@ export function CardQuickListsBar({
                   onClick={async () => {
                     await signInWithGoogle();
                   }}
-                  className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#107C10] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                  className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#99592F] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
                 >
                   {isSigningIn ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -356,12 +356,12 @@ export function CardQuickListsBar({
               </div>
             ) : (
               <div>
-                <div className="flex items-center justify-between gap-2 border-b border-[#2B303B] px-3 py-2">
+                <div className="flex items-center justify-between gap-2 border-b border-[#38424A] px-3 py-2">
                   <div className="min-w-0">
-                    <p className="truncate text-[11px] font-semibold text-[#A3AAB5]">
+                    <p className="truncate text-[11px] font-semibold text-[#ACAFAF]">
                       Guardar en cualquier lista
                     </p>
-                    <p className="truncate text-xs font-semibold text-[#F2F4F7] sm:hidden">
+                    <p className="truncate text-xs font-semibold text-[#F7F6F3] sm:hidden">
                       {title}
                     </p>
                   </div>
@@ -369,7 +369,7 @@ export function CardQuickListsBar({
                     type="button"
                     onClick={() => setIsPopoverOpen(false)}
                     aria-label="Cerrar selector de listas"
-                    className="rounded p-1 text-[#8C94A3] hover:text-white sm:hidden"
+                    className="rounded p-1 text-[#9CA1A3] hover:text-white sm:hidden"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -377,7 +377,7 @@ export function CardQuickListsBar({
 
               <div className="max-h-52 space-y-0.5 overflow-y-auto p-1.5">
                 {lists.length === 0 ? (
-                  <p className="px-2 py-3 text-center text-xs text-[#747C89]">
+                  <p className="px-2 py-3 text-center text-xs text-[#8F9598]">
                     Aún no tienes listas creadas.
                   </p>
                 ) : (
@@ -398,10 +398,10 @@ export function CardQuickListsBar({
                             title,
                           })
                         }
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                           checked
                             ? `${accentMeta.softBgClass} ${accentMeta.softTextClass}`
-                            : 'text-[#D1D5DB] hover:bg-[#22262E] hover:text-white'
+                            : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -426,7 +426,7 @@ export function CardQuickListsBar({
 
               <form
                 onSubmit={handleQuickCreate}
-                className="flex items-center gap-1.5 border-t border-[#2B303B] bg-[#14171C] p-2"
+                className="flex items-center gap-1.5 border-t border-[#38424A] bg-[#1B1B1E] p-2"
               >
                 <input
                   type="text"
@@ -435,13 +435,13 @@ export function CardQuickListsBar({
                   onChange={(e) => setNewListName(e.target.value)}
                   placeholder="Nueva lista (ej. Saga Halo)..."
                   aria-label="Crear nueva lista y guardar este juego"
-                  className="h-8 min-w-0 flex-1 rounded-md border border-[#2B303B] bg-[#1A1D22] px-2 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                  className="h-8 min-w-0 flex-1 rounded-md border border-[#38424A] bg-[#242A2F] px-2 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={!newListName.trim() || isCreating}
                   aria-label="Crear lista y añadir juego"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#107C10] text-white transition-colors hover:bg-[#158A15] disabled:opacity-40"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#99592F] text-white transition-colors hover:bg-[#A9653A] disabled:opacity-40"
                 >
                   {isCreating ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

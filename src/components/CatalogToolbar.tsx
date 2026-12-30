@@ -150,17 +150,17 @@ export function CatalogToolbar({
           key={chip.id}
           type="button"
           onClick={chip.onClear}
-          className="inline-flex h-7 max-w-full items-center gap-1 whitespace-nowrap rounded-lg bg-[#22262E] px-2 text-[11px] font-medium text-[#E5E7EB] tabular-nums transition-colors hover:bg-[#2B303B] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
+          className="inline-flex h-7 max-w-full items-center gap-1 whitespace-nowrap rounded-lg bg-[#2E363C] px-2 text-[11px] font-medium text-[#E8E7E4] tabular-nums transition-colors hover:bg-[#38424A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
         >
           <span className="truncate">{chip.label}</span>
-          <X className="h-3 w-3 shrink-0 text-[#8C94A3]" aria-hidden="true" />
+          <X className="h-3 w-3 shrink-0 text-[#9CA1A3]" aria-hidden="true" />
         </button>
       ))}
 
       <button
         type="button"
         onClick={onResetFilters}
-        className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-medium text-[#A3AAB5] transition-colors hover:bg-[#1A1D22] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-8 sm:text-xs"
+        className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-medium text-[#ACAFAF] transition-colors hover:bg-[#242A2F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-8 sm:text-xs"
       >
         <RotateCcw className="h-3 w-3" aria-hidden="true" />
         <span>Limpiar todo</span>
@@ -170,7 +170,7 @@ export function CatalogToolbar({
         <button
           type="button"
           onClick={onShare}
-          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-medium text-[#7EAAD8] transition-colors hover:bg-[#1A1D22] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-8 sm:text-xs"
+          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-medium text-[#7EAAD8] transition-colors hover:bg-[#242A2F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-8 sm:text-xs"
         >
           <Share2 className="h-3 w-3" aria-hidden="true" />
           <span>Compartir búsqueda</span>
