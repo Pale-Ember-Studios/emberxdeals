@@ -2,6 +2,15 @@
 
 Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas, mínimos históricos, Game Pass y compatibilidad con portátiles. La web está en [xdeals.oceiros.com](https://xdeals.oceiros.com).
 
+## Qué puedes hacer
+
+- Ver qué juegos están en oferta, cuáles están en su mínimo histórico y cuáles tienen precio especial con Game Pass.
+- Abrir un juego para ver la gráfica de su historial de precios y hace cuánto se revisó.
+- Filtrar por precio, Game Pass, disponibilidad y compatibilidad con portátiles.
+- Saber si Play Anywhere se cumple de verdad: compra, partidas guardadas y logros compartidos entre consola y PC.
+- Marcar los juegos que ya tienes, guardar deseados y crear tus propias listas con tu cuenta de Google.
+- Compartir un juego o una búsqueda con un enlace.
+
 ## Cómo funciona
 
 | Parte | Qué hace |
@@ -31,6 +40,15 @@ Completa `.env` (cada variable está explicada ahí) y abre la web en <http://lo
 bun run dev
 ```
 
+## Montar tu propia copia
+
+Necesitas cuentas de Supabase, Firebase, GitHub y un servicio para publicar la web, como Vercel.
+
+1. **Supabase.** Crea un proyecto y ejecuta `supabase/schema.sql` en el SQL Editor.
+2. **Firebase.** Crea una aplicación web, activa el inicio de sesión con Google, agrega tu dominio a los autorizados y crea una base de datos de Firestore. Pon tu correo de administrador en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica esas reglas.
+3. **GitHub.** Agrega los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Settings > Secrets and variables > Actions. En un fork, activa también los workflows en la pestaña Actions. Ejecuta el sync a mano la primera vez para llenar el catálogo.
+4. **La web.** Publícala con las variables `VITE_*` de `.env.example`. Nunca pongas ahí `SUPABASE_SERVICE_ROLE_KEY`: es la llave que permite modificar los precios.
+
 ## Pruebas
 
 | Comando | Qué revisa |
@@ -47,8 +65,6 @@ GitHub las ejecuta en cada pull request y en `main`.
 
 **Actualizar los precios a mano.** En GitHub, entra a Actions > «Sincronizar Precios Xbox MX» > Run workflow. Si termina en rojo, se actualizó menos del 90 % del catálogo y los demás juegos conservan su último precio confirmado.
 
-**Crear la base de datos desde cero.** Ejecuta `supabase/schema.sql` en el SQL Editor de Supabase.
-
 **Cambiar permisos de Firestore.** Edita `firestore.rules`, ejecuta `npm run test:rules` y publica el contenido en Firebase > Firestore Database > Reglas. Fusionar a `main` no las publica. Elige la base de datos indicada en `VITE_FIREBASE_DATABASE_ID`: el proyecto puede tener bases de otras apps.
 
 **Cambiar la cuenta administradora.** Cambia el correo en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica las reglas. Una prueba avisa si no coinciden.
@@ -58,3 +74,13 @@ GitHub las ejecuta en cada pull request y en `main`.
 ## Enlaces para compartir
 
 La dirección refleja la búsqueda, los filtros y el juego abierto, por ejemplo `/?oferta=1&precio=250` o `/?juego=9NBLGGH4NNS1`. Las listas personales nunca se incluyen. Los parámetros están en `src/utils/catalogUrl.ts`.
+
+## Contribuciones
+
+Es un proyecto personal y no se aceptan pull requests externos. Puedes hacer un fork y adaptarlo a tu gusto.
+
+## Licencia
+
+El código se publica bajo la [licencia MIT](LICENSE): puedes usarlo, modificarlo y distribuirlo si conservas el aviso de autoría.
+
+La licencia no cubre las portadas, los nombres de los juegos ni las marcas, que pertenecen a sus dueños. Xdeals no está afiliado a Microsoft ni a Xbox. Los precios pueden cambiar: confirma siempre el precio final en la tienda oficial.
