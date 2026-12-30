@@ -307,7 +307,7 @@ async function fetchListingsPage(
   supabase: PostgrestClient,
   level: SchemaSelectLevel,
   page: number
-): Promise<{ rows: RawListingRow[]; total: number }> {
+): Promise<{ rows: RawListingRow[]; total: number | null }> {
   const from = page * SUPABASE_PAGE_SIZE;
   const { data, error, count } = await supabase
     .from('store_listings')
@@ -320,9 +320,6 @@ async function fetchListingsPage(
     .range(from, from + SUPABASE_PAGE_SIZE - 1);
 
   if (error) throw error;
-  if (count === null) {
-    throw new Error('Supabase no indicó cuántos juegos tiene el catálogo.');
-  }
   return { rows: (data ?? []) as unknown as RawListingRow[], total: count };
 }
 
@@ -357,13 +354,27 @@ export async function fetchDeals(): Promise<GameDeal[]> {
   }
 
   const first = await fetchFirstPage(supabase);
-  const pageCount = Math.ceil(first.total / SUPABASE_PAGE_SIZE);
-  const otherPages = await Promise.all(
-    Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
-      fetchListingsPage(supabase, first.level, index + 1)
-    )
-  );
-  const allRows = [first, ...otherPages].flatMap((page) => page.rows);
+  const pages = [first.rows];
+  if (first.total !== null) {
+    const pageCount = Math.ceil(first.total / SUPABASE_PAGE_SIZE);
+    const otherPages = await Promise.all(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+        fetchListingsPage(supabase, first.level, index + 1)
+      )
+    );
+    pages.push(...otherPages.map((page) => page.rows));
+  } else {
+    // Sin el total no se sabe cuántas páginas pedir: se leen una por una hasta la última
+    while (pages[pages.length - 1].length === SUPABASE_PAGE_SIZE) {
+      const next = await fetchListingsPage(
+        supabase,
+        first.level,
+        pages.length
+      );
+      pages.push(next.rows);
+    }
+  }
+  const allRows = pages.flat();
 
   const nowMs = Date.now();
   const deals = allRows
