@@ -31,6 +31,8 @@ import {
   fetchPriceHistoryForListing,
   formatMxn,
   formatSpanishDate,
+  formatTimeAgo,
+  isStalePrice,
 } from '../services/dataService';
 import { LIST_ACCENT_META, LIST_NAME_MAX } from '../types/lists';
 import { getHandheldMeta } from '../utils/handheld';
@@ -772,6 +774,16 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
                 </div>
               )}
 
+              {deal.expiredDealEndedAt && (
+                <div className="rounded-xl bg-[#2D271C] p-3.5">
+                  <p className="text-xs leading-relaxed text-[#E8DCC3]">
+                    La última oferta terminó el{' '}
+                    {formatSpanishDate(deal.expiredDealEndedAt)}. Mostramos el
+                    precio base hasta confirmar el nuevo precio.
+                  </p>
+                </div>
+              )}
+
               {/* Resumen de precios o disponibilidad */}
               {isComingSoon || isBundleOnly ? (
                 <section
@@ -901,6 +913,18 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
                   </div>
                 </section>
               )}
+
+              <p
+                className={`text-[11px] ${
+                  isStalePrice(deal.updatedAt)
+                    ? 'text-[#DFB76A]'
+                    : 'text-[#747C89]'
+                }`}
+              >
+                Precio revisado {formatTimeAgo(deal.updatedAt)}
+                {isStalePrice(deal.updatedAt) &&
+                  '. Confírmalo en Xbox Store antes de comprar.'}
+              </p>
 
               {/* Gráfica escalonada de historial de precios */}
               {isAvailable && (

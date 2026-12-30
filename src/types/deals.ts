@@ -56,18 +56,12 @@ export interface GameDeal {
   isGamePassHistoricalLow: boolean;
   dealEndsAt: string | null;
   gamePassDealEndsAt: string | null;
+  /** Fecha en que venció la última oferta pública registrada, si aún no hay precio nuevo. */
+  expiredDealEndedAt: string | null;
   storeUrl: string;
   updatedAt: string;
   priceHistory: PricePoint[];
   priceHistoryLoaded?: boolean;
-}
-
-export type DataSourceMode = 'supabase' | 'demo' | 'demo_fallback';
-
-export interface DealsResponse {
-  deals: GameDeal[];
-  mode: DataSourceMode;
-  errorMessage?: string;
 }
 
 export interface FilterState {

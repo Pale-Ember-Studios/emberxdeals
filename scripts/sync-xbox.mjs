@@ -13,12 +13,18 @@
  *      - Incluye juegos gratuitos (`free`), lanzamientos futuros (`coming_soon`) y
  *        títulos incluidos en paquetes (`bundle_only`).
  *      - Registra `price_history` únicamente cuando cambia el precio público o Game Pass.
+ *   3. Los juegos ya guardados también son candidatos: si Xbox corta la paginación, sus
+ *      precios se siguen actualizando. Nunca se borra un listado (perdería su historial):
+ *      tras `HIDE_AFTER_DAYS` días sin confirmarse solo se oculta (`is_play_anywhere = false`).
+ *   4. Si se actualiza menos de `MIN_REFRESH_COVERAGE` del catálogo, termina con error para
+ *      que GitHub Actions lo marque en rojo.
  *
  * Variables de entorno requeridas:
  *   SUPABASE_URL (o VITE_SUPABASE_URL)
  *   SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
 const MARKET = 'MX';
@@ -29,6 +35,14 @@ const BATCH_DELAY_MS = 90;
 const UPSERT_CONCURRENCY = 8;
 const MAX_BROWSE_PAGES = 180;
 const MAX_EXPECTED_XPA_TOTAL = 6000;
+// Esperas entre reintentos cuando Xbox responde 429/5xx a media paginación (~1 min en total)
+const BROWSE_RETRY_DELAYS_MS = [1000, 3000, 8000, 15_000, 30_000];
+// Xbox suele entregar ~97% del total que reporta, aun en una captura sin errores
+const MIN_BROWSE_CAPTURE_RATIO = 0.9;
+const MIN_REFRESH_COVERAGE = 0.9;
+const HIDE_AFTER_DAYS = 7;
+const MAX_HIDE_RATIO = 0.05;
+const DAY_MS = 86_400_000;
 const XBOX_XPA_BROWSE_URL =
   'https://www.xbox.com/es-MX/games/browse?PlayWith=XboxPlayAnywhere';
 const XBOX_BROWSE_API_URL = `https://emerald.xboxservices.com/xboxcomfd/browse?locale=${LANGUAGE}`;
@@ -125,6 +139,15 @@ function formatErrorDetail(error) {
     return `${error.message} (${code}${msg})`;
   }
   return error.message || String(error);
+}
+
+/** Aviso visible en el resumen de GitHub Actions (y en consola al correr en local). */
+function annotate(level, message) {
+  if (process.env.GITHUB_ACTIONS) {
+    console.log(`::${level} title=Sync Xbox MX::${message}`);
+  } else {
+    console.warn(`[${level.toUpperCase()}] ${message}`);
+  }
 }
 
 function slugify(text) {
@@ -967,6 +990,244 @@ function sanitizeBrowserHeaders(rawHeaders = {}) {
 }
 
 /**
+ * Recorre todas las páginas de `xboxcomfd/browse` DENTRO del navegador (`page.evaluate`)
+ * recolectando IDs + productSummaries (Arreglo y Mapa). Playwright la serializa, así que
+ * no puede usar nada definido fuera de ella.
+ */
+export async function paginateBrowseInPage({
+  apiUrl,
+  headers,
+  baseBody,
+  startCT,
+  maxPages,
+  maxExpectedTotal,
+  existingIds,
+  retryDelaysMs,
+}) {
+  const collected = new Set(existingIds);
+  const summaries = {};
+  let currentCT = startCT;
+  let pages = 0;
+  let retries = 0;
+  let totalItems = null;
+  let stopReason = 'fin_de_paginas';
+  let firstPageShape = null;
+
+  const pickSummaryFields = (s, pid) => ({
+    productId: pid,
+    title: s.title || s.productTitle || null,
+    releaseDate: s.releaseDate || s.originalReleaseDate || null,
+    isPreOrder: s.isPreOrder ?? null,
+    isBundle: s.isBundle ?? null,
+    includedInGamePass: s.includedInGamePass ?? null,
+    includedWithPassesProductIds: s.includedWithPassesProductIds ?? null,
+    availability: s.availability ?? null,
+    images: s.images ?? null,
+    specificPrices: s.specificPrices ?? null,
+    price: s.price ?? null,
+    prices: s.prices ?? null,
+    badges: s.badges ?? null,
+    passMetadata: s.passMetadata ?? null,
+    hhVerified: s.hhVerified ?? null,
+  });
+
+  const ingestContainer = (container) => {
+    if (!container || typeof container !== 'object') return 0;
+    let addedHere = 0;
+
+    if (Array.isArray(container)) {
+      for (const rawItem of container) {
+        const s =
+          rawItem?.data && typeof rawItem.data === 'object'
+            ? rawItem.data
+            : rawItem;
+        if (!s || typeof s !== 'object') continue;
+        const pid = s.productId || s.id || s.bigId || s.ProductId;
+        if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
+          const up = pid.toUpperCase();
+          if (!collected.has(up)) {
+            collected.add(up);
+            addedHere++;
+          }
+          if (s.specificPrices || s.price || s.prices || s.title) {
+            summaries[up] = pickSummaryFields(s, up);
+          }
+        }
+      }
+      return addedHere;
+    }
+
+    for (const [k, rawItem] of Object.entries(container)) {
+      const s =
+        rawItem?.data && typeof rawItem.data === 'object'
+          ? rawItem.data
+          : rawItem;
+      const pid = /^[A-Z0-9]{12}$/i.test(k)
+        ? k
+        : s?.productId || s?.id || s?.bigId || s?.ProductId;
+      if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
+        const up = pid.toUpperCase();
+        if (!collected.has(up)) {
+          collected.add(up);
+          addedHere++;
+        }
+        if (
+          s &&
+          typeof s === 'object' &&
+          (s.specificPrices || s.price || s.prices || s.title)
+        ) {
+          summaries[up] = pickSummaryFields(s, up);
+        }
+      }
+    }
+    return addedHere;
+  };
+
+  // Un error pasajero de Xbox no debe cortar la captura: el cursor sigue siendo válido
+  const fetchPageWithRetry = async (payloadBody) => {
+    for (let attempt = 0; ; attempt++) {
+      let failure;
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify(payloadBody),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (res.ok) return { data: await res.json() };
+        failure = `HTTP ${res.status}`;
+        const isTransient =
+          res.status === 408 || res.status === 429 || res.status >= 500;
+        if (!isTransient) return { failure };
+      } catch (err) {
+        failure = `error_de_red (${err?.message || err})`;
+      }
+      if (attempt >= retryDelaysMs.length) return { failure };
+      retries++;
+      await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+    }
+  };
+
+  while (pages < maxPages && currentCT) {
+    const payloadBody = {
+      ...baseBody,
+      ReturnFilters: false,
+      EncodedCT: currentCT,
+    };
+
+    const { data, failure } = await fetchPageWithRetry(payloadBody);
+    if (failure) {
+      stopReason = failure;
+      break;
+    }
+
+    if (!firstPageShape) {
+      const ps = data?.productSummaries;
+      const sampleItem = Array.isArray(ps)
+        ? ps[0]
+        : ps && typeof ps === 'object'
+          ? Object.values(ps)[0]
+          : null;
+      const sampleObj =
+        sampleItem?.data && typeof sampleItem.data === 'object'
+          ? sampleItem.data
+          : sampleItem;
+      firstPageShape = {
+        topKeys: Object.keys(data || {}).slice(0, 12),
+        psType: Array.isArray(ps)
+          ? `array(${ps.length})`
+          : ps && typeof ps === 'object'
+            ? `object(${Object.keys(ps).length})`
+            : String(typeof ps),
+        sampleKeys:
+          sampleObj && typeof sampleObj === 'object'
+            ? Object.keys(sampleObj).slice(0, 15)
+            : [],
+      };
+    }
+
+    let pageNew = 0;
+    let nextCT =
+      typeof data?.encodedCT === 'string' && data.encodedCT.length > 0
+        ? data.encodedCT
+        : null;
+
+    pageNew += ingestContainer(data?.productSummaries);
+    pageNew += ingestContainer(data?.products);
+
+    const channels = data?.channels;
+    if (channels && typeof channels === 'object') {
+      for (const rawCh of Object.values(channels)) {
+        const ch = rawCh?.data || rawCh;
+        if (typeof ch?.totalItems === 'number') {
+          totalItems = ch.totalItems;
+        } else if (typeof ch?.totalCount === 'number') {
+          totalItems = ch.totalCount;
+        }
+        if (typeof ch?.encodedCT === 'string' && ch.encodedCT.length > 0) {
+          nextCT = ch.encodedCT;
+        }
+        pageNew += ingestContainer(ch?.productSummaries);
+        const products = Array.isArray(ch?.products) ? ch.products : [];
+        for (const item of products) {
+          const pid =
+            typeof item === 'string'
+              ? item
+              : item?.productId || item?.id || item?.bigId;
+          if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
+            const up = pid.toUpperCase();
+            if (!collected.has(up)) {
+              collected.add(up);
+              pageNew++;
+            }
+            if (
+              item &&
+              typeof item === 'object' &&
+              (item.specificPrices || item.price || item.prices)
+            ) {
+              summaries[up] = pickSummaryFields(item, up);
+            }
+          }
+        }
+      }
+    }
+
+    pages++;
+
+    if (totalItems !== null && totalItems > maxExpectedTotal) {
+      stopReason = `total_excede_limite_${totalItems}`;
+      break;
+    }
+    if (!nextCT || nextCT === currentCT || pageNew === 0) {
+      stopReason = !nextCT ? 'sin_mas_cursor' : 'sin_nuevos_ids';
+      break;
+    }
+
+    currentCT = nextCT;
+    await new Promise((r) => setTimeout(r, 85));
+  }
+
+  return {
+    ids: Array.from(collected),
+    summaries,
+    pages,
+    retries,
+    totalItems,
+    stopReason,
+    firstPageShape,
+  };
+}
+
+/** ¿La captura de Xbox Browse recorrió todo el catálogo Play Anywhere? */
+export function isBrowseCaptureComplete({ capturedCount, totalItems, stopReason }) {
+  if (stopReason !== 'sin_mas_cursor' && stopReason !== 'sin_nuevos_ids') {
+    return false;
+  }
+  return totalItems > 0 && capturedCount >= totalItems * MIN_BROWSE_CAPTURE_RATIO;
+}
+
+/**
  * Estrategia principal: Captura de sesión real con Playwright Chromium sobre
  * `https://www.xbox.com/es-MX/games/browse?PlayWith=XboxPlayAnywhere`.
  * Además de los ~2,912 BigIds, captura `productSummaries` con precios oficiales
@@ -975,6 +1236,7 @@ function sanitizeBrowserHeaders(rawHeaders = {}) {
 async function collectPlayAnywhereWithPlaywright() {
   const discovered = new Set();
   const browseSummariesMap = new Map();
+  let isComplete = false;
 
   let playwrightModule;
   try {
@@ -983,11 +1245,11 @@ async function collectPlayAnywhereWithPlaywright() {
     console.log(
       'Playwright no está instalado en este entorno; se usará el respaldo HTTP directo.'
     );
-    return { ids: discovered, browseSummariesMap };
+    return { ids: discovered, browseSummariesMap, isComplete };
   }
 
   const chromium = playwrightModule?.chromium;
-  if (!chromium) return { ids: discovered, browseSummariesMap };
+  if (!chromium) return { ids: discovered, browseSummariesMap, isComplete };
 
   let browser;
 
@@ -1319,211 +1581,8 @@ async function collectPlayAnywhereWithPlaywright() {
         `  -> Petición real capturada: Channel=${reqBody.ChannelKeyToBeUsedInResponse || 'BROWSE_'} | Filters=${filterPreview} | hasCT=${Boolean(latestEncodedCT || reqBody.EncodedCT)}`
       );
 
-      // Reproducir la paginación completa DENTRO del navegador recolectando IDs + productSummaries (Arreglo y Mapa)
       const paginationResult = await page.evaluate(
-        async ({
-          apiUrl,
-          headers,
-          baseBody,
-          startCT,
-          maxPages,
-          maxExpectedTotal,
-          existingIds,
-        }) => {
-          const collected = new Set(existingIds);
-          const summaries = {};
-          let currentCT = startCT;
-          let pages = 0;
-          let totalItems = null;
-          let stopReason = 'fin_de_paginas';
-          let firstPageShape = null;
-
-          const pickSummaryFields = (s, pid) => ({
-            productId: pid,
-            title: s.title || s.productTitle || null,
-            releaseDate: s.releaseDate || s.originalReleaseDate || null,
-            isPreOrder: s.isPreOrder ?? null,
-            isBundle: s.isBundle ?? null,
-            includedInGamePass: s.includedInGamePass ?? null,
-            includedWithPassesProductIds: s.includedWithPassesProductIds ?? null,
-            availability: s.availability ?? null,
-            images: s.images ?? null,
-            specificPrices: s.specificPrices ?? null,
-            price: s.price ?? null,
-            prices: s.prices ?? null,
-            badges: s.badges ?? null,
-            passMetadata: s.passMetadata ?? null,
-            hhVerified: s.hhVerified ?? null,
-          });
-
-          const ingestContainer = (container) => {
-            if (!container || typeof container !== 'object') return 0;
-            let addedHere = 0;
-
-            if (Array.isArray(container)) {
-              for (const rawItem of container) {
-                const s =
-                  rawItem?.data && typeof rawItem.data === 'object'
-                    ? rawItem.data
-                    : rawItem;
-                if (!s || typeof s !== 'object') continue;
-                const pid = s.productId || s.id || s.bigId || s.ProductId;
-                if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
-                  const up = pid.toUpperCase();
-                  if (!collected.has(up)) {
-                    collected.add(up);
-                    addedHere++;
-                  }
-                  if (s.specificPrices || s.price || s.prices || s.title) {
-                    summaries[up] = pickSummaryFields(s, up);
-                  }
-                }
-              }
-              return addedHere;
-            }
-
-            for (const [k, rawItem] of Object.entries(container)) {
-              const s =
-                rawItem?.data && typeof rawItem.data === 'object'
-                  ? rawItem.data
-                  : rawItem;
-              const pid = /^[A-Z0-9]{12}$/i.test(k)
-                ? k
-                : s?.productId || s?.id || s?.bigId || s?.ProductId;
-              if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
-                const up = pid.toUpperCase();
-                if (!collected.has(up)) {
-                  collected.add(up);
-                  addedHere++;
-                }
-                if (
-                  s &&
-                  typeof s === 'object' &&
-                  (s.specificPrices || s.price || s.prices || s.title)
-                ) {
-                  summaries[up] = pickSummaryFields(s, up);
-                }
-              }
-            }
-            return addedHere;
-          };
-
-          while (pages < maxPages && currentCT) {
-            const payloadBody = {
-              ...baseBody,
-              ReturnFilters: false,
-              EncodedCT: currentCT,
-            };
-
-            const res = await fetch(apiUrl, {
-              method: 'POST',
-              headers,
-              credentials: 'include',
-              body: JSON.stringify(payloadBody),
-            });
-
-            if (!res.ok) {
-              stopReason = `HTTP ${res.status}`;
-              break;
-            }
-
-            const data = await res.json();
-
-            if (!firstPageShape) {
-              const ps = data?.productSummaries;
-              const sampleItem = Array.isArray(ps)
-                ? ps[0]
-                : ps && typeof ps === 'object'
-                  ? Object.values(ps)[0]
-                  : null;
-              const sampleObj =
-                sampleItem?.data && typeof sampleItem.data === 'object'
-                  ? sampleItem.data
-                  : sampleItem;
-              firstPageShape = {
-                topKeys: Object.keys(data || {}).slice(0, 12),
-                psType: Array.isArray(ps)
-                  ? `array(${ps.length})`
-                  : ps && typeof ps === 'object'
-                    ? `object(${Object.keys(ps).length})`
-                    : String(typeof ps),
-                sampleKeys:
-                  sampleObj && typeof sampleObj === 'object'
-                    ? Object.keys(sampleObj).slice(0, 15)
-                    : [],
-              };
-            }
-
-            let pageNew = 0;
-            let nextCT =
-              typeof data?.encodedCT === 'string' && data.encodedCT.length > 0
-                ? data.encodedCT
-                : null;
-
-            pageNew += ingestContainer(data?.productSummaries);
-            pageNew += ingestContainer(data?.products);
-
-            const channels = data?.channels;
-            if (channels && typeof channels === 'object') {
-              for (const rawCh of Object.values(channels)) {
-                const ch = rawCh?.data || rawCh;
-                if (typeof ch?.totalItems === 'number') {
-                  totalItems = ch.totalItems;
-                } else if (typeof ch?.totalCount === 'number') {
-                  totalItems = ch.totalCount;
-                }
-                if (typeof ch?.encodedCT === 'string' && ch.encodedCT.length > 0) {
-                  nextCT = ch.encodedCT;
-                }
-                pageNew += ingestContainer(ch?.productSummaries);
-                const products = Array.isArray(ch?.products) ? ch.products : [];
-                for (const item of products) {
-                  const pid =
-                    typeof item === 'string'
-                      ? item
-                      : item?.productId || item?.id || item?.bigId;
-                  if (typeof pid === 'string' && /^[A-Z0-9]{12}$/i.test(pid)) {
-                    const up = pid.toUpperCase();
-                    if (!collected.has(up)) {
-                      collected.add(up);
-                      pageNew++;
-                    }
-                    if (
-                      item &&
-                      typeof item === 'object' &&
-                      (item.specificPrices || item.price || item.prices)
-                    ) {
-                      summaries[up] = pickSummaryFields(item, up);
-                    }
-                  }
-                }
-              }
-            }
-
-            pages++;
-
-            if (totalItems !== null && totalItems > maxExpectedTotal) {
-              stopReason = `total_excede_limite_${totalItems}`;
-              break;
-            }
-            if (!nextCT || nextCT === currentCT || pageNew === 0) {
-              stopReason = !nextCT ? 'sin_mas_cursor' : 'sin_nuevos_ids';
-              break;
-            }
-
-            currentCT = nextCT;
-            await new Promise((r) => setTimeout(r, 85));
-          }
-
-          return {
-            ids: Array.from(collected),
-            summaries,
-            pages,
-            totalItems,
-            stopReason,
-            firstPageShape,
-          };
-        },
+        paginateBrowseInPage,
         {
           apiUrl: capturedRequest.url || XBOX_BROWSE_API_URL,
           headers: capturedRequest.headers,
@@ -1532,6 +1591,7 @@ async function collectPlayAnywhereWithPlaywright() {
           maxPages: MAX_BROWSE_PAGES,
           maxExpectedTotal: MAX_EXPECTED_XPA_TOTAL,
           existingIds: Array.from(discovered),
+          retryDelaysMs: BROWSE_RETRY_DELAYS_MS,
         }
       );
 
@@ -1540,6 +1600,12 @@ async function collectPlayAnywhereWithPlaywright() {
         const parsed = summarizeBrowseProduct(rawSum, pid);
         if (parsed) browseSummariesMap.set(pid, parsed);
       }
+
+      isComplete = isBrowseCaptureComplete({
+        capturedCount: discovered.size,
+        totalItems: paginationResult.totalItems ?? latestTotalItems,
+        stopReason: paginationResult.stopReason,
+      });
 
       if (paginationResult.firstPageShape) {
         console.log(
@@ -1713,7 +1779,7 @@ async function collectPlayAnywhereWithPlaywright() {
       }
 
       console.log(
-        `  -> ¡Paginación Playwright completada! ${discovered.size} juegos Xbox Play Anywhere (${browseSummariesMap.size} resúmenes de precio) en ${paginationResult.pages} página(s) adicionales (total Xbox: ${paginationResult.totalItems ?? latestTotalItems ?? 'N/D'}, cierre: ${paginationResult.stopReason}).`
+        `  -> Paginación Playwright ${isComplete ? 'completa' : 'INCOMPLETA'}: ${discovered.size} juegos Xbox Play Anywhere (${browseSummariesMap.size} resúmenes de precio) en ${paginationResult.pages} página(s) adicionales (total Xbox: ${paginationResult.totalItems ?? latestTotalItems ?? 'N/D'}, cierre: ${paginationResult.stopReason}, reintentos: ${paginationResult.retries}).`
       );
     } else {
       console.warn(
@@ -1730,17 +1796,20 @@ async function collectPlayAnywhereWithPlaywright() {
     }
   }
 
-  return { ids: discovered, browseSummariesMap };
+  return { ids: discovered, browseSummariesMap, isComplete };
 }
 
-async function collectCandidateBigIds() {
+async function collectCandidateBigIds(existingListingsMap) {
   const uniqueIds = new Set();
   const knownGamePassIds = new Set();
   const verifiedXpaFromXboxBrowse = new Set();
 
   // 1. Fuente principal dedicada: Playwright + Xbox.com Browse API
-  const { ids: browseXpaIds, browseSummariesMap } =
-    await collectPlayAnywhereWithPlaywright();
+  const {
+    ids: browseXpaIds,
+    browseSummariesMap,
+    isComplete: isBrowseComplete,
+  } = await collectPlayAnywhereWithPlaywright();
   for (const id of browseXpaIds) {
     uniqueIds.add(id);
     verifiedXpaFromXboxBrowse.add(id);
@@ -1788,11 +1857,22 @@ async function collectCandidateBigIds() {
     `Semilla Xbox Play Anywhere verificada (+${seedAdded} candidatos prioritarios).`
   );
 
+  // 4. Juegos ya publicados que ninguna fuente devolvió hoy: su precio también se revisa
+  let existingAdded = 0;
+  for (const [id, listing] of existingListingsMap) {
+    if (listing.isVisible && !uniqueIds.has(id)) {
+      uniqueIds.add(id);
+      existingAdded++;
+    }
+  }
+  console.log(`Juegos ya publicados por revisar (+${existingAdded} candidatos).`);
+
   return {
     bigIds: Array.from(uniqueIds),
     knownGamePassIds,
     verifiedXpaFromXboxBrowse,
     browseSummariesMap,
+    isBrowseComplete,
   };
 }
 
@@ -1809,6 +1889,8 @@ async function fetchCatalogBatch(bigIds) {
  * público de Xbox Store que incluye tanto precios públicos (`eligibility: "None"`) como
  * todos los descuentos exclusivos para suscriptores (`eligibility: "Remediation"`,
  * `type: "GamePass" | "PCGamePass" | "EAPlay"`).
+ *
+ * `failed` indica que Xbox no respondió (429/5xx/red), a diferencia de no tener datos.
  */
 async function fetchXboxProductDetailSummary(productId) {
   const url = `https://emerald.xboxservices.com/xboxcomfd/products/${encodeURIComponent(
@@ -1821,15 +1903,15 @@ async function fetchXboxProductDetailSummary(productId) {
         headers: MS_HEADERS,
         signal: AbortSignal.timeout(10_000),
       });
-      if (res.status === 404) return null;
+      if (res.status === 404) return { summary: null, failed: false };
       if (res.status === 429 || res.status >= 500) {
         if (attempt === 0) {
           await sleep(600);
           continue;
         }
-        return null;
+        return { summary: null, failed: true };
       }
-      if (!res.ok) return null;
+      if (!res.ok) return { summary: null, failed: true };
       const json = await res.json();
       const summaries = Array.isArray(json?.productSummaries)
         ? json.productSummaries
@@ -1841,17 +1923,36 @@ async function fetchXboxProductDetailSummary(productId) {
           (item) =>
             String(item?.productId || item?.id || '').toUpperCase() === productId
         ) || summaries[0];
-      if (!matched) return null;
-      return summarizeBrowseProduct(matched, productId);
+      return {
+        summary: matched ? summarizeBrowseProduct(matched, productId) : null,
+        failed: false,
+      };
     } catch {
       if (attempt === 0) {
         await sleep(500);
         continue;
       }
-      return null;
+      return { summary: null, failed: true };
     }
   }
-  return null;
+  return { summary: null, failed: true };
+}
+
+/**
+ * Un juego se procesa si Xbox lo confirma hoy como Play Anywhere. Si la captura de Browse
+ * quedó incompleta, su ausencia no prueba nada: los ya publicados se siguen actualizando.
+ */
+export function shouldProcessAsPlayAnywhere(
+  product,
+  { verifiedXpaFromXboxBrowse, existingListingsMap, isBrowseComplete }
+) {
+  const productId = product?.ProductId?.toUpperCase();
+  if (verifiedXpaFromXboxBrowse.has(productId) || detectPlayAnywhere(product)) {
+    return true;
+  }
+  return (
+    !isBrowseComplete && Boolean(existingListingsMap.get(productId)?.isVisible)
+  );
 }
 
 function hasAnyPaidAvailability(product, browseSummary) {
@@ -1879,15 +1980,14 @@ function hasAnyPaidAvailability(product, browseSummary) {
 
 async function enrichBatchWithXboxProductDetails(
   products,
-  { verifiedXpaFromXboxBrowse, browseSummariesMap, stats }
+  context
 ) {
+  const { browseSummariesMap, detailFailedIds, stats } = context;
   const candidates = [];
   for (const product of products) {
     const productId = product?.ProductId?.toUpperCase();
     if (!productId) continue;
-    const isPlayAnywhere =
-      verifiedXpaFromXboxBrowse.has(productId) || detectPlayAnywhere(product);
-    if (!isPlayAnywhere) continue;
+    if (!shouldProcessAsPlayAnywhere(product, context)) continue;
     const existingSummary = browseSummariesMap.get(productId) || null;
     if (!hasAnyPaidAvailability(product, existingSummary) && existingSummary) {
       continue;
@@ -1901,11 +2001,12 @@ async function enrichBatchWithXboxProductDetails(
     const enrichedList = await Promise.all(
       slice.map(async (pid) => ({
         pid,
-        summary: await fetchXboxProductDetailSummary(pid),
+        ...(await fetchXboxProductDetailSummary(pid)),
       }))
     );
 
-    for (const { pid, summary } of enrichedList) {
+    for (const { pid, summary, failed } of enrichedList) {
+      if (failed) detailFailedIds.add(pid);
       if (summary) {
         const prev = browseSummariesMap.get(pid);
         if (
@@ -1982,8 +2083,8 @@ async function preloadExistingListings(supabase, hasDualPricingColumns) {
   let from = 0;
 
   const selectCols = hasDualPricingColumns
-    ? 'id, store_product_id, lowest_price, lowest_game_pass_price, game_pass_price'
-    : 'id, store_product_id, lowest_price';
+    ? 'id, store_product_id, is_play_anywhere, updated_at, lowest_price, lowest_game_pass_price'
+    : 'id, store_product_id, is_play_anywhere, updated_at, lowest_price';
 
   while (true) {
     const { data, error } = await supabase
@@ -1991,6 +2092,8 @@ async function preloadExistingListings(supabase, hasDualPricingColumns) {
       .select(selectCols)
       .eq('platform', 'xbox')
       .eq('market', MARKET)
+      // Sin un orden único, la paginación podría omitir filas y perder su mínimo histórico
+      .order('id')
       .range(from, from + pageSize - 1);
 
     if (error) {
@@ -2003,6 +2106,8 @@ async function preloadExistingListings(supabase, hasDualPricingColumns) {
     for (const row of rows) {
       existingMap.set(String(row.store_product_id).toUpperCase(), {
         id: row.id,
+        isVisible: row.is_play_anywhere === true,
+        updatedAtMs: Date.parse(row.updated_at),
         lowestPrice: Number(row.lowest_price),
         lowestGamePassPrice:
           row.lowest_game_pass_price !== null &&
@@ -2103,19 +2208,40 @@ async function recordPriceHistoryBatch(
   }
 }
 
-async function upsertSingleProduct(
-  supabase,
-  product,
-  {
+/**
+ * Mínimos históricos público y con Game Pass, independientes entre sí. Un día sin precio
+ * (`bundle_only`, `coming_soon`, `free`) conserva los mínimos ya registrados.
+ */
+export function computeHistoricalLows(existing, pricing) {
+  const lowestOf = (previous, current) => {
+    const known = [previous, current].filter((price) => price > 0);
+    return known.length > 0 ? Number(Math.min(...known).toFixed(2)) : null;
+  };
+  const isAvailable = pricing.availabilityStatus === 'available';
+
+  return {
+    lowestPrice:
+      lowestOf(
+        existing?.lowestPrice,
+        isAvailable ? pricing.publicCurrentPrice : null
+      ) ?? 0,
+    lowestGamePassPrice: lowestOf(
+      existing?.lowestGamePassPrice,
+      isAvailable ? pricing.gamePassPrice : null
+    ),
+  };
+}
+
+export async function upsertSingleProduct(supabase, product, context) {
+  const {
     knownGamePassIds,
-    verifiedXpaFromXboxBrowse,
     browseSummariesMap,
     existingListingsMap,
     capabilities,
-    rejectedNonXpaIds,
+    detailFailedIds,
+    refreshedIds,
     stats,
-  }
-) {
+  } = context;
   const productId = product?.ProductId?.toUpperCase();
   const localized = product?.LocalizedProperties?.[0];
   const browseSummary = productId ? browseSummariesMap.get(productId) || null : null;
@@ -2126,11 +2252,15 @@ async function upsertSingleProduct(
     return null;
   }
 
-  const isPlayAnywhere =
-    verifiedXpaFromXboxBrowse.has(productId) || detectPlayAnywhere(product);
-  if (!isPlayAnywhere) {
-    rejectedNonXpaIds.add(productId);
+  if (!shouldProcessAsPlayAnywhere(product, context)) {
     stats.skippedNotPlayAnywhere++;
+    return null;
+  }
+
+  // Sin datos de Xbox no se puede separar el precio público del exclusivo de Game Pass:
+  // es mejor conservar el último precio confirmado que registrar un mínimo falso.
+  if (!browseSummary && detailFailedIds.has(productId)) {
+    stats.skippedUnconfirmedPrice++;
     return null;
   }
 
@@ -2201,46 +2331,10 @@ async function upsertSingleProduct(
   }
 
   // 2. Calcular ambos mínimos históricos de forma independiente
-  const existing = existingListingsMap.get(productId);
-
-  let publicLowestPrice = 0;
-  let lowestGamePassPrice = existing?.lowestGamePassPrice ?? null;
-
-  if (pricing.availabilityStatus === 'available') {
-    const prevPublicLowest = existing?.lowestPrice;
-
-    // Auto-reparación única: si una ejecución anterior guardó el precio de Game Pass
-    // dentro de `lowest_price` (cuando aún no existía `lowest_game_pass_price`),
-    // restauramos `lowest_price` al precio público y migramos el dato a `lowest_game_pass_price`.
-    const wasPollutedByGamePass =
-      pricing.gamePassPrice !== null &&
-      existing &&
-      existing.lowestGamePassPrice === null &&
-      Math.abs(existing.lowestPrice - pricing.gamePassPrice) < 0.02;
-
-    if (
-      prevPublicLowest !== undefined &&
-      prevPublicLowest > 0 &&
-      !wasPollutedByGamePass
-    ) {
-      publicLowestPrice = Number(
-        Math.min(prevPublicLowest, pricing.publicCurrentPrice).toFixed(2)
-      );
-    } else {
-      publicLowestPrice = pricing.publicCurrentPrice;
-    }
-
-    if (pricing.gamePassPrice !== null) {
-      lowestGamePassPrice =
-        lowestGamePassPrice !== null && lowestGamePassPrice > 0
-          ? Number(
-              Math.min(lowestGamePassPrice, pricing.gamePassPrice).toFixed(2)
-            )
-          : pricing.gamePassPrice;
-    }
-  } else {
-    publicLowestPrice = 0;
-  }
+  const { lowestPrice, lowestGamePassPrice } = computeHistoricalLows(
+    existingListingsMap.get(productId),
+    pricing
+  );
 
   // 3. Upsert en `store_listings`
   const listingPayload = {
@@ -2253,7 +2347,7 @@ async function upsertSingleProduct(
     is_game_pass: isGamePass,
     base_price: pricing.basePrice,
     current_price: pricing.publicCurrentPrice,
-    lowest_price: publicLowestPrice,
+    lowest_price: lowestPrice,
     deal_ends_at: pricing.publicDealEndsAt,
     store_url: storeUrl,
     ...(capabilities.hasGamePassDealFlag
@@ -2267,7 +2361,8 @@ async function upsertSingleProduct(
           game_pass_deal_ends_at: pricing.gamePassDealEndsAt,
         }
       : {}),
-    ...(capabilities.hasHandheldColumn
+    // Sin resumen de Xbox se omite para no pisar la compatibilidad ya guardada
+    ...(capabilities.hasHandheldColumn && browseSummary
       ? { handheld_compatibility: handheldCompatibility }
       : {}),
   };
@@ -2284,11 +2379,7 @@ async function upsertSingleProduct(
     );
   }
 
-  existingListingsMap.set(productId, {
-    id: savedListing.id,
-    lowestPrice: publicLowestPrice,
-    lowestGamePassPrice,
-  });
+  refreshedIds.add(productId);
 
   stats.listingsUpserted++;
   if (pricing.availabilityStatus === 'free') stats.freeCount++;
@@ -2318,52 +2409,76 @@ async function upsertSingleProduct(
   };
 }
 
-async function cleanupNonPlayAnywhereRecords(supabase, rejectedNonXpaIds) {
-  let totalRemoved = 0;
+/**
+ * Decide qué juegos publicados ocultar: los que llevan `HIDE_AFTER_DAYS` días sin que Xbox
+ * los confirme como Play Anywhere. Solo aplica tras una captura completa, y se cancela si
+ * serían demasiados a la vez (señal de una falla de Xbox, no de cambios reales).
+ */
+export function selectListingsToHide({
+  existingListingsMap,
+  refreshedIds,
+  isBrowseComplete,
+  now = Date.now(),
+}) {
+  const listings = [];
+  let visibleCount = 0;
 
-  try {
-    const { data: removedFalse, error: delFalseError } = await supabase
-      .from('store_listings')
-      .delete()
-      .eq('is_play_anywhere', false)
-      .select('id');
-
-    if (delFalseError) {
-      console.warn(
-        `[AVISO] No se pudieron limpiar registros is_play_anywhere=false: ${delFalseError.message}`
-      );
-    } else {
-      totalRemoved += removedFalse?.length ?? 0;
+  for (const [productId, listing] of existingListingsMap) {
+    if (!listing.isVisible) continue;
+    visibleCount++;
+    if (
+      !refreshedIds.has(productId) &&
+      now - listing.updatedAtMs > HIDE_AFTER_DAYS * DAY_MS
+    ) {
+      listings.push({ productId, id: listing.id });
     }
-
-    const rejectedArray = Array.from(rejectedNonXpaIds);
-    for (let i = 0; i < rejectedArray.length; i += 100) {
-      const chunk = rejectedArray.slice(i, i + 100);
-      const { data: removedChunk, error: delChunkError } = await supabase
-        .from('store_listings')
-        .delete()
-        .eq('platform', 'xbox')
-        .eq('market', MARKET)
-        .in('store_product_id', chunk)
-        .select('id');
-
-      if (delChunkError) {
-        console.warn(
-          `[AVISO] Error al purgar lote de no-Play Anywhere: ${delChunkError.message}`
-        );
-      } else {
-        totalRemoved += removedChunk?.length ?? 0;
-      }
-    }
-
-    if (totalRemoved > 0) {
-      console.log(
-        `Limpieza completada: ${totalRemoved} listados que no son Play Anywhere fueron eliminados de Supabase.`
-      );
-    }
-  } catch (err) {
-    console.warn('[AVISO] Error durante limpieza:', formatErrorDetail(err));
   }
+
+  if (!isBrowseComplete) return { listings: [], blockedCount: 0 };
+  if (listings.length > visibleCount * MAX_HIDE_RATIO) {
+    return { listings: [], blockedCount: listings.length };
+  }
+  return { listings, blockedCount: 0 };
+}
+
+/** Proporción de juegos publicados cuyo precio sí se actualizó en esta corrida. */
+export function computeRefreshCoverage(existingListingsMap, refreshedIds) {
+  let visibleCount = 0;
+  let refreshedCount = 0;
+  for (const [productId, listing] of existingListingsMap) {
+    if (!listing.isVisible) continue;
+    visibleCount++;
+    if (refreshedIds.has(productId)) refreshedCount++;
+  }
+  return {
+    visibleCount,
+    refreshedCount,
+    ratio: visibleCount > 0 ? refreshedCount / visibleCount : 1,
+  };
+}
+
+/**
+ * Oculta listados sin borrarlos: conservan `price_history` y su mínimo, y vuelven a
+ * publicarse solos en cuanto Xbox los confirme de nuevo.
+ */
+export async function hideListings(supabase, listings) {
+  let hidden = 0;
+  for (let i = 0; i < listings.length; i += 100) {
+    const chunk = listings.slice(i, i + 100);
+    const { error } = await supabase
+      .from('store_listings')
+      .update({ is_play_anywhere: false })
+      .in(
+        'id',
+        chunk.map((listing) => listing.id)
+      );
+    if (error) {
+      console.warn(`[AVISO] No se pudo ocultar un lote: ${error.message}`);
+    } else {
+      hidden += chunk.length;
+    }
+  }
+  return hidden;
 }
 
 async function main() {
@@ -2398,7 +2513,8 @@ async function main() {
     knownGamePassIds,
     verifiedXpaFromXboxBrowse,
     browseSummariesMap,
-  } = await collectCandidateBigIds();
+    isBrowseComplete,
+  } = await collectCandidateBigIds(existingListingsMap);
 
   if (bigIds.length === 0) {
     console.error('[ERROR] No se obtuvo ningún candidato para consultar.');
@@ -2409,7 +2525,7 @@ async function main() {
     `Total de candidatos únicos por verificar en DisplayCatalog MX: ${bigIds.length} (${verifiedXpaFromXboxBrowse.size} directos de Xbox Play Anywhere)`
   );
 
-  const rejectedNonXpaIds = new Set();
+  const refreshedIds = new Set();
   const stats = {
     batchesProcessed: 0,
     productsReceived: 0,
@@ -2428,7 +2544,20 @@ async function main() {
     historyInserted: 0,
     skippedNotPlayAnywhere: 0,
     skippedNoMeta: 0,
+    skippedUnconfirmedPrice: 0,
+    hiddenCount: 0,
     errors: 0,
+  };
+  const context = {
+    knownGamePassIds,
+    verifiedXpaFromXboxBrowse,
+    browseSummariesMap,
+    isBrowseComplete,
+    existingListingsMap,
+    capabilities,
+    detailFailedIds: new Set(),
+    refreshedIds,
+    stats,
   };
 
   const totalBatches = Math.ceil(bigIds.length / BATCH_SIZE);
@@ -2454,11 +2583,7 @@ async function main() {
 
       // Enriquecer cada título Play Anywhere de pago con `xboxcomfd/products/{id}`
       // para capturar el 100% de precios públicos vs descuentos exclusivos `con Game Pass`.
-      await enrichBatchWithXboxProductDetails(products, {
-        verifiedXpaFromXboxBrowse,
-        browseSummariesMap,
-        stats,
-      });
+      await enrichBatchWithXboxProductDetails(products, context);
 
       const savedBatchItems = [];
 
@@ -2467,15 +2592,7 @@ async function main() {
         const results = await Promise.all(
           slice.map(async (product) => {
             try {
-              return await upsertSingleProduct(supabase, product, {
-                knownGamePassIds,
-                verifiedXpaFromXboxBrowse,
-                browseSummariesMap,
-                existingListingsMap,
-                capabilities,
-                rejectedNonXpaIds,
-                stats,
-              });
+              return await upsertSingleProduct(supabase, product, context);
             } catch (itemError) {
               stats.errors++;
               console.error(`  [ERROR producto]`, formatErrorDetail(itemError));
@@ -2518,8 +2635,27 @@ async function main() {
     }
   }
 
-  if (stats.listingsUpserted > 0) {
-    await cleanupNonPlayAnywhereRecords(supabase, rejectedNonXpaIds);
+  const coverage = computeRefreshCoverage(existingListingsMap, refreshedIds);
+  const hasEnoughCoverage = coverage.ratio >= MIN_REFRESH_COVERAGE;
+
+  if (hasEnoughCoverage) {
+    const { listings, blockedCount } = selectListingsToHide({
+      existingListingsMap,
+      refreshedIds,
+      isBrowseComplete,
+    });
+    if (listings.length > 0) {
+      console.log(
+        `Ocultando ${listings.length} juegos sin confirmar en ${HIDE_AFTER_DAYS} días: ${listings.map((l) => l.productId).join(', ')}`
+      );
+      stats.hiddenCount = await hideListings(supabase, listings);
+    }
+    if (blockedCount > 0) {
+      annotate(
+        'warning',
+        `${blockedCount} juegos llevan más de ${HIDE_AFTER_DAYS} días sin confirmarse. Son demasiados para ocultarlos automáticamente; revisa si Xbox cambió algo.`
+      );
+    }
   }
 
   console.log('===========================================================');
@@ -2541,6 +2677,10 @@ async function main() {
   console.log(`  Cambios de precio nuevos:       ${stats.historyInserted}`);
   console.log(`  Descartados (no Play Anywhere): ${stats.skippedNotPlayAnywhere}`);
   console.log(`  Omitidos (sin metadatos):       ${stats.skippedNoMeta}`);
+  console.log(`  Omitidos (precio no fiable):    ${stats.skippedUnconfirmedPrice}`);
+  console.log(`  Ocultados (sin confirmar):      ${stats.hiddenCount}`);
+  console.log(`  Captura de Xbox Browse:         ${isBrowseComplete ? 'completa' : 'INCOMPLETA'}`);
+  console.log(`  Publicados actualizados:        ${coverage.refreshedCount}/${coverage.visibleCount} (${(coverage.ratio * 100).toFixed(1)}%)`);
   console.log(`  Errores:                        ${stats.errors}`);
   console.log('===========================================================');
 
@@ -2550,9 +2690,27 @@ async function main() {
     );
     process.exit(1);
   }
+
+  if (!hasEnoughCoverage) {
+    annotate(
+      'error',
+      `Solo se actualizaron ${coverage.refreshedCount} de ${coverage.visibleCount} juegos publicados (${(coverage.ratio * 100).toFixed(1)}%). El resto conserva su último precio confirmado.`
+    );
+    process.exit(1);
+  }
+
+  if (!isBrowseComplete) {
+    annotate(
+      'warning',
+      'Xbox no entregó el catálogo completo. Los juegos ya publicados sí se actualizaron, pero los nuevos podrían tardar un día más en aparecer.'
+    );
+  }
 }
 
-main().catch((err) => {
-  console.error('[ERROR NO CONTROLADO]', formatErrorDetail(err));
-  process.exit(1);
-});
+// Ejecutar solo como script; las pruebas importan las funciones sin sincronizar
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error('[ERROR NO CONTROLADO]', formatErrorDetail(err));
+    process.exit(1);
+  });
+}
