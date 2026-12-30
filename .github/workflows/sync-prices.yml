@@ -24,13 +24,12 @@ jobs:
         with:
           node-version: '22'
 
+      # Versiones exactas de bun.lock: el sync no cambia hasta que se actualicen a propósito
       - name: Instalar dependencias del proyecto
-        run: npm install --omit=dev --no-audit --no-fund
+        run: npx --yes bun@1.4.5 install --frozen-lockfile --production
 
-      - name: Instalar Playwright Chromium para captura del catálogo Play Anywhere
-        run: |
-          npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+      - name: Instalar Chromium para captura del catálogo Play Anywhere
+        run: npx --no-install playwright install --with-deps chromium
 
       - name: Ejecutar recolector de Xbox Play Anywhere México
         env:
