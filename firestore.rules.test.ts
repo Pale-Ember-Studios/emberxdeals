@@ -131,8 +131,9 @@ beforeEach(async () => {
 });
 
 describe('perfil', () => {
-  it('su dueña lo lee', () =>
-    assertSucceeds(getDoc(doc(ana, 'users/ana'))));
+  it('su dueña lo lee', async () => {
+    await assertSucceeds(getDoc(doc(ana, 'users/ana')));
+  });
 
   it('nadie puede guardar nombre, correo ni foto', async () => {
     for (const field of ['displayName', 'email', 'photoURL']) {
