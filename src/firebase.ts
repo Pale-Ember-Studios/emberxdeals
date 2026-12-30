@@ -1,6 +1,9 @@
-import { initializeApp, type FirebaseOptions } from 'firebase/app';
+import {
+  initializeApp,
+  type FirebaseApp,
+  type FirebaseOptions,
+} from 'firebase/app';
 import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
 
 interface LocalFirebaseAppletConfig {
   projectId?: string;
@@ -73,7 +76,8 @@ const rawDatabaseId =
   (usingCustomEnvProject ? '' : cleanValue(localConfig.firestoreDatabaseId));
 
 const normalizedDbId = rawDatabaseId.toLowerCase();
-const firestoreDatabaseId =
+/** Vacío cuando el proyecto usa la base de datos predeterminada. */
+export const firestoreDatabaseId =
   rawDatabaseId &&
   normalizedDbId !== 'default' &&
   normalizedDbId !== '(default)'
@@ -90,17 +94,15 @@ if (!firebaseConfig.projectId) {
 }
 if (!firebaseConfig.appId) missingFirebaseVars.push('VITE_FIREBASE_APP_ID');
 
-let resolvedDb: Firestore | null = null;
+let resolvedApp: FirebaseApp | null = null;
 let resolvedAuth: Auth | null = null;
 let initError: string | null = null;
 
 if (missingFirebaseVars.length === 0) {
   try {
     const app = initializeApp(firebaseConfig);
-    resolvedDb = firestoreDatabaseId
-      ? getFirestore(app, firestoreDatabaseId)
-      : getFirestore(app);
     resolvedAuth = getAuth(app);
+    resolvedApp = app;
   } catch (error) {
     initError =
       error instanceof Error
@@ -113,62 +115,10 @@ if (missingFirebaseVars.length === 0) {
   console.warn('[XPlay Anywhere Deals]', initError);
 }
 
-export const db: Firestore | null = resolvedDb;
+export const firebaseApp: FirebaseApp | null = resolvedApp;
 export const auth: Auth | null = resolvedAuth;
-export const isFirebaseConfigured = Boolean(resolvedDb && resolvedAuth);
+export const isFirebaseConfigured = Boolean(resolvedApp && resolvedAuth);
 export const firebaseInitError: string | null = initError;
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-export function handleFirestoreError(
-  error: unknown,
-  operationType: OperationType,
-  path: string | null
-): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth?.currentUser?.uid,
-      email: auth?.currentUser?.email,
-      emailVerified: auth?.currentUser?.emailVerified,
-      isAnonymous: auth?.currentUser?.isAnonymous,
-      tenantId: auth?.currentUser?.tenantId,
-      providerInfo:
-        auth?.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
-    path,
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
-}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCuration } from '../contexts/CurationContext';
+import { useDialog } from '../hooks/useDialog';
 import {
   buildCurationsCsv,
   parseBulkCurationInput,
@@ -32,7 +33,8 @@ import {
   downloadTextFile,
   type BulkCurationOperation,
 } from '../services/curationService';
-import { sanitizeProductId } from '../services/listsService';
+import { sanitizeProductId } from '../utils/productId';
+import { normalizeSearchText } from '../utils/text';
 import {
   CURATION_NOTE_MAX,
   CURATION_PRESETS,
@@ -123,19 +125,7 @@ export function AdminCurationPanel({
   } | null>(null);
   const [bulkDoneSummary, setBulkDoneSummary] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  const panelRef = useDialog<HTMLDivElement>(isOpen, onClose);
 
   const stats = useMemo(() => {
     let verified = 0;
@@ -163,7 +153,7 @@ export function AdminCurationPanel({
 
   const filteredRows = useMemo(() => {
     if (activeTab === 'bulk') return [];
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeSearchText(searchQuery);
 
     return allDeals
       .filter((deal) => {
@@ -176,11 +166,13 @@ export function AdminCurationPanel({
         if (activeTab === 'excluded' && cur?.status !== 'excluded') return false;
 
         if (q) {
-          const inTitle = deal.title.toLowerCase().includes(q);
-          const inPublisher = deal.publisher.toLowerCase().includes(q);
-          const inId = deal.storeProductId.toLowerCase().includes(q);
-          const inNote = cur?.note.toLowerCase().includes(q) ?? false;
-          if (!inTitle && !inPublisher && !inId && !inNote) return false;
+          const isMatch = [
+            deal.title,
+            deal.publisher,
+            deal.storeProductId,
+            cur?.note ?? '',
+          ].some((text) => normalizeSearchText(text).includes(q));
+          if (!isMatch) return false;
         }
         return true;
       })
@@ -387,7 +379,11 @@ export function AdminCurationPanel({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl sm:h-[92vh]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative z-10 flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none sm:h-[92vh]"
+      >
         {/* Encabezado */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#2B303B] px-3.5 py-3 sm:gap-3 sm:px-5 sm:py-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -883,6 +879,7 @@ export function AdminCurationPanel({
                             src={deal.coverUrl}
                             title={deal.title}
                             publisher={deal.publisher}
+                            width={160}
                           />
                         </div>
 

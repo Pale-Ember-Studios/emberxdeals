@@ -1,15 +1,14 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { PostgrestClient } from '@supabase/postgrest-js';
 import type {
   AvailabilityStatus,
   GameDeal,
   HandheldCompatibility,
   PricePoint,
 } from '../types/deals';
+import { slugify } from '../utils/text';
 
 interface RawGameRow {
-  id: string;
   title: string;
-  slug: string;
   cover_url: string | null;
   publisher: string | null;
   release_date: string | null;
@@ -25,11 +24,7 @@ interface RawPriceHistoryRow {
 
 export interface RawListingRow {
   id: string;
-  game_id: string;
   store_product_id: string;
-  market: string;
-  currency: string;
-  is_play_anywhere: boolean;
   is_game_pass: boolean;
   requires_game_pass_for_deal?: boolean | null;
   availability_status?: string | null;
@@ -42,13 +37,12 @@ export interface RawListingRow {
   discount_percent: number | null;
   deal_ends_at: string | null;
   game_pass_deal_ends_at?: string | null;
-  store_url: string | null;
   updated_at: string;
   games: RawGameRow | RawGameRow[] | null;
 }
 
 const SUPABASE_PAGE_SIZE = 1000;
-let cachedClient: SupabaseClient | null = null;
+let cachedClient: PostgrestClient | null = null;
 const priceHistoryCache = new Map<string, PricePoint[]>();
 
 function isConfiguredEnvValue(value: string | undefined): boolean {
@@ -78,18 +72,17 @@ function normalizeSupabaseUrl(rawUrl: string): string {
     .replace(/\/+$/, '');
 }
 
-function getSupabaseClient(): SupabaseClient | null {
+/**
+ * La web solo lee tablas, así que usa el cliente REST de Supabase y no el SDK completo, que
+ * además trae sesiones, archivos y tiempo real.
+ */
+function getSupabaseClient(): PostgrestClient | null {
   if (!isSupabaseConfigured()) return null;
   if (!cachedClient) {
-    cachedClient = createClient(
-      normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL),
-      import.meta.env.VITE_SUPABASE_ANON_KEY.trim(),
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-        },
-      }
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY.trim();
+    cachedClient = new PostgrestClient(
+      `${normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL)}/rest/v1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
     );
   }
   return cachedClient;
@@ -121,23 +114,16 @@ function buildSelectClause(level: SchemaSelectLevel): string {
 
   return `
     id,
-    game_id,
     store_product_id,
-    market,
-    currency,
-    is_play_anywhere,
     is_game_pass,${extraCols}
     base_price,
     current_price,
     lowest_price,
     discount_percent,
     deal_ends_at,
-    store_url,
     updated_at,
     games!inner (
-      id,
       title,
-      slug,
       cover_url,
       publisher,
       release_date
@@ -266,7 +252,7 @@ export function mapRowToDeal(
       gamePassPrice <= rawLowestGamePassPrice + 0.01
   );
 
-  const fallbackStoreUrl = `https://www.xbox.com/es-MX/games/store/${game.slug}/${row.store_product_id}`;
+  const storeSlug = slugify(game.title) || row.store_product_id.toLowerCase();
 
   const initialPoint: PricePoint = {
     id: `${row.id}-current`,
@@ -278,16 +264,12 @@ export function mapRowToDeal(
 
   return {
     listingId: row.id,
-    gameId: game.id,
     title: game.title,
-    slug: game.slug,
     coverUrl: game.cover_url,
     publisher: game.publisher || 'Editor no especificado',
     releaseDate: game.release_date,
     storeProductId: row.store_product_id,
-    market: row.market || 'MX',
-    currency: row.currency || 'MXN',
-    isPlayAnywhere: true,
+    currency: 'MXN',
     isGamePass: Boolean(row.is_game_pass),
     availabilityStatus,
     handheldCompatibility,
@@ -314,11 +296,49 @@ export function mapRowToDeal(
       ? null
       : (row.game_pass_deal_ends_at ?? null),
     expiredDealEndedAt: isPublicDealExpired ? row.deal_ends_at : null,
-    storeUrl: row.store_url || fallbackStoreUrl,
+    storeUrl: `https://www.xbox.com/es-MX/games/store/${storeSlug}/${row.store_product_id}`,
     updatedAt: row.updated_at,
     priceHistory: [initialPoint],
     priceHistoryLoaded: false,
   };
+}
+
+async function fetchListingsPage(
+  supabase: PostgrestClient,
+  level: SchemaSelectLevel,
+  page: number
+): Promise<{ rows: RawListingRow[]; total: number | null }> {
+  const from = page * SUPABASE_PAGE_SIZE;
+  const { data, error, count } = await supabase
+    .from('store_listings')
+    .select(buildSelectClause(level), { count: 'exact' })
+    .eq('platform', 'xbox')
+    .eq('market', 'MX')
+    .eq('is_play_anywhere', true)
+    // Orden fijo: si el sync cambia un precio entre páginas, no se repite ni se omite un juego
+    .order('id')
+    .range(from, from + SUPABASE_PAGE_SIZE - 1);
+
+  if (error) throw error;
+  return { rows: (data ?? []) as unknown as RawListingRow[], total: count };
+}
+
+/** Primera página, con el conjunto de columnas más completo que tenga la base de datos. */
+async function fetchFirstPage(supabase: PostgrestClient) {
+  const levels: SchemaSelectLevel[] = [
+    'full_handheld',
+    'full',
+    'flag_only',
+    'legacy',
+  ];
+  for (const level of levels) {
+    try {
+      return { level, ...(await fetchListingsPage(supabase, level, 0)) };
+    } catch (error) {
+      if (level === 'legacy' || !isMissingColumnError(error)) throw error;
+    }
+  }
+  throw new Error('No se pudo leer el catálogo.');
 }
 
 /**
@@ -333,50 +353,28 @@ export async function fetchDeals(): Promise<GameDeal[]> {
     );
   }
 
-  const allRows: RawListingRow[] = [];
-  let schemaLevel: SchemaSelectLevel = 'full_handheld';
-  let from = 0;
-
-  while (true) {
-    const to = from + SUPABASE_PAGE_SIZE - 1;
-    const { data, error } = await supabase
-      .from('store_listings')
-      .select(buildSelectClause(schemaLevel))
-      .eq('platform', 'xbox')
-      .eq('market', 'MX')
-      .eq('is_play_anywhere', true)
-      .order('discount_percent', { ascending: false })
-      .order('current_price', { ascending: true })
-      // Desempate único: sin él, la paginación puede repetir u omitir juegos
-      .order('id')
-      .range(from, to);
-
-    if (error) {
-      if (from === 0 && isMissingColumnError(error)) {
-        if (schemaLevel === 'full_handheld') {
-          schemaLevel = 'full';
-          continue;
-        }
-        if (schemaLevel === 'full') {
-          schemaLevel = 'flag_only';
-          continue;
-        }
-        if (schemaLevel === 'flag_only') {
-          schemaLevel = 'legacy';
-          continue;
-        }
-      }
-      throw error;
+  const first = await fetchFirstPage(supabase);
+  const pages = [first.rows];
+  if (first.total !== null) {
+    const pageCount = Math.ceil(first.total / SUPABASE_PAGE_SIZE);
+    const otherPages = await Promise.all(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+        fetchListingsPage(supabase, first.level, index + 1)
+      )
+    );
+    pages.push(...otherPages.map((page) => page.rows));
+  } else {
+    // Sin el total no se sabe cuántas páginas pedir: se leen una por una hasta la última
+    while (pages[pages.length - 1].length === SUPABASE_PAGE_SIZE) {
+      const next = await fetchListingsPage(
+        supabase,
+        first.level,
+        pages.length
+      );
+      pages.push(next.rows);
     }
-
-    const page = (data ?? []) as unknown as RawListingRow[];
-    allRows.push(...page);
-
-    if (page.length < SUPABASE_PAGE_SIZE) {
-      break;
-    }
-    from += SUPABASE_PAGE_SIZE;
   }
+  const allRows = pages.flat();
 
   const nowMs = Date.now();
   const deals = allRows

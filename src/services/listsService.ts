@@ -15,7 +15,7 @@ import {
   type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, OperationType } from '../firestore';
 import {
   ITEM_TITLE_MAX,
   LIST_ACCENTS,
@@ -29,8 +29,6 @@ import {
   type UserListItem,
 } from '../types/lists';
 import { sanitizeProductId } from '../utils/productId';
-
-export { sanitizeProductId };
 
 function requireDb(): Firestore {
   if (!db) {

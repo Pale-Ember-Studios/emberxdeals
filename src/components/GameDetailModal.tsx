@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, useEffect, useState, type FormEvent } from 'react';
 import {
   BadgeCheck,
   Ban,
@@ -12,13 +12,15 @@ import {
   LogIn,
   Plus,
   RotateCcw,
+  Share2,
   ShieldCheck,
   Trophy,
   X,
 } from 'lucide-react';
 import { useCuration } from '../contexts/CurationContext';
 import { useUserLists } from '../contexts/UserListsContext';
-import { sanitizeProductId } from '../services/listsService';
+import { useDialog } from '../hooks/useDialog';
+import { sanitizeProductId } from '../utils/productId';
 import {
   CURATION_NOTE_MAX,
   CURATION_PRESETS,
@@ -39,14 +41,37 @@ import { getHandheldMeta } from '../utils/handheld';
 import { CurationBadge, CurationStatusIcon } from './CurationBadge';
 import { GameCover } from './GameCover';
 import { HandheldBadge, HandheldStatusIcon } from './HandheldBadge';
-import { PriceHistoryChart } from './PriceHistoryChart';
+import { LazyBoundary } from './LazyBoundary';
+
+/** La gráfica trae su propia librería: solo se descarga al abrir el primer juego. */
+const PriceHistoryChart = lazy(() =>
+  import('./PriceHistoryChart').then((module) => ({
+    default: module.PriceHistoryChart,
+  }))
+);
 
 interface GameDetailModalProps {
   deal: GameDeal | null;
   onClose: () => void;
+  onShare: (deal: GameDeal) => void;
 }
 
-export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
+function HistoryPlaceholder() {
+  return (
+    <div className="flex h-72 items-center justify-center rounded-lg border border-[#2B303B]/60 bg-[#1A1D22]/40">
+      <div className="space-y-2 text-center">
+        <div className="mx-auto h-5 w-36 animate-pulse rounded bg-[#2B303B]" />
+        <div className="mx-auto h-3 w-48 animate-pulse rounded bg-[#2B303B]/60" />
+      </div>
+    </div>
+  );
+}
+
+export function GameDetailModal({
+  deal,
+  onClose,
+  onShare,
+}: GameDetailModalProps) {
   const {
     user,
     isSigningIn,
@@ -77,24 +102,7 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
   const [draftSharedAch, setDraftSharedAch] = useState(true);
   const [draftNote, setDraftNote] = useState('');
 
-  useEffect(() => {
-    if (!deal) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [deal, onClose]);
+  const panelRef = useDialog<HTMLDivElement>(deal !== null, onClose);
 
   useEffect(() => {
     if (!deal) return;
@@ -242,7 +250,11 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
       />
 
       {/* Modal ancho centrado de 2 columnas */}
-      <div className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl sm:max-h-[92vh]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none sm:max-h-[92vh]"
+      >
         {/* Encabezado */}
         <div className="flex items-center justify-between gap-3 border-b border-[#2B303B] px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="min-w-0">
@@ -264,14 +276,25 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
               )}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar detalle del juego"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2B303B] bg-[#22262E] text-[#A3AAB5] transition-colors hover:border-[#3A404E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:w-9"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onShare(deal)}
+              aria-label={`Compartir enlace de ${deal.title}`}
+              className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-xs font-medium text-[#A3AAB5] transition-colors hover:border-[#3A404E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:px-3"
+            >
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Compartir</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar detalle del juego"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2B303B] bg-[#22262E] text-[#A3AAB5] transition-colors hover:border-[#3A404E] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:w-9"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Cuerpo en 2 columnas */}
@@ -285,6 +308,7 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
                   src={deal.coverUrl}
                   title={deal.title}
                   publisher={deal.publisher}
+                  width={960}
                 />
                 {deal.bestDiscountPercent > 0 && (
                   <span className="absolute right-3 top-3 rounded-md bg-[#107C10] px-2.5 py-1 text-sm font-bold text-white shadow-md tabular-nums">
@@ -332,7 +356,7 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
                   href={deal.storeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#107C10] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#107C10] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:flex-1"
                 >
                   <span>Ver en Xbox Store</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -948,22 +972,30 @@ export function GameDetailModal({ deal, onClose }: GameDetailModalProps) {
                   </div>
 
                   {isLoadingHistory ? (
-                    <div className="flex h-72 items-center justify-center rounded-lg border border-[#2B303B]/60 bg-[#1A1D22]/40">
-                      <div className="space-y-2 text-center">
-                        <div className="mx-auto h-5 w-36 animate-pulse rounded bg-[#2B303B]" />
-                        <div className="mx-auto h-3 w-48 animate-pulse rounded bg-[#2B303B]/60" />
-                      </div>
-                    </div>
+                    <HistoryPlaceholder />
                   ) : (
-                    <PriceHistoryChart
-                      history={historyPoints}
-                      basePrice={deal.basePrice}
-                      currentPrice={deal.currentPrice}
-                      lowestPrice={deal.lowestPrice}
-                      gamePassPrice={deal.gamePassPrice}
-                      lowestGamePassPrice={deal.lowestGamePassPrice}
-                      heightClass="h-72"
-                    />
+                    <LazyBoundary
+                      loading={<HistoryPlaceholder />}
+                      failed={
+                        <p
+                          role="alert"
+                          className="flex h-72 items-center justify-center rounded-lg border border-[#2B303B]/60 bg-[#1A1D22]/40 px-6 text-center text-xs text-[#A3AAB5]"
+                        >
+                          No se pudo cargar la gráfica. Recarga la página para
+                          verla.
+                        </p>
+                      }
+                    >
+                      <PriceHistoryChart
+                        history={historyPoints}
+                        basePrice={deal.basePrice}
+                        currentPrice={deal.currentPrice}
+                        lowestPrice={deal.lowestPrice}
+                        gamePassPrice={deal.gamePassPrice}
+                        lowestGamePassPrice={deal.lowestGamePassPrice}
+                        heightClass="h-72"
+                      />
+                    </LazyBoundary>
                   )}
                 </section>
               )}

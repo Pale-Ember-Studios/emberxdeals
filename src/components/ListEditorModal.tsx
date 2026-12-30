@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
+import { useDialog } from '../hooks/useDialog';
 import {
   LIST_ACCENTS,
   LIST_ACCENT_META,
@@ -56,14 +57,7 @@ export function ListEditorModal({
     setIsSubmitting(false);
   }, [isOpen, editingList]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const panelRef = useDialog<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -122,7 +116,11 @@ export function ListEditorModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none"
+      >
         <div className="flex items-center justify-between border-b border-[#2B303B] px-5 py-4">
           <h2
             id="list-editor-title"
@@ -157,7 +155,7 @@ export function ListEditorModal({
               id="list-name-input"
               type="text"
               maxLength={LIST_NAME_MAX}
-              autoFocus
+              data-autofocus
               value={name}
               onChange={(e) => {
                 setName(e.target.value);

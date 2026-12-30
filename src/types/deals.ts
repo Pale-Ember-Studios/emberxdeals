@@ -28,16 +28,12 @@ export interface PricePoint {
 
 export interface GameDeal {
   listingId: string;
-  gameId: string;
   title: string;
-  slug: string;
   coverUrl: string | null;
   publisher: string;
   releaseDate: string | null;
   storeProductId: string;
-  market: string;
   currency: string;
-  isPlayAnywhere: true;
   isGamePass: boolean;
   availabilityStatus: AvailabilityStatus;
   handheldCompatibility: HandheldCompatibility;

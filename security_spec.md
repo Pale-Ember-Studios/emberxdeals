@@ -17,7 +17,9 @@
    - `uid`, `id`, `ownerId`, `createdAt`, `addedAt` are immutable after creation; `createdAt`/`updatedAt`/`addedAt` must equal `request.time`.
    - `defaultListsSeeded` can only transition from `false` to `true` (never reverted to `false`).
 
-## 2. The "Dirty Dozen" Adversarial Payloads (All Must Return `PERMISSION_DENIED`)
+## 2. Adversarial Payloads (All Must Return `PERMISSION_DENIED`)
+
+Each numbered case is executed against the Firestore emulator by `firestore.rules.test.ts` (`npm run test:rules`).
 
 1. **Cross-user PII Read**: Authenticated user B attempts `get` on `/users/{userA}`.
 2. **User Collection Enumeration**: Authenticated user A attempts `list` on `/users`.

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Gamepad2 } from 'lucide-react';
+import { getSizedCoverUrl } from '../utils/covers';
 
 interface GameCoverProps {
   src: string | null;
   title: string;
   publisher: string;
+  /** Ancho en píxeles que se le pide a Xbox. */
+  width: number;
   className?: string;
 }
 
@@ -27,11 +30,16 @@ export function GameCover({
   src,
   title,
   publisher,
+  width,
   className = '',
 }: GameCoverProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  // Si Xbox rechaza el tamaño pedido, se usa la portada original
+  const coverUrl = src
+    ? [getSizedCoverUrl(src, width), src].find((url) => !failedUrls.includes(url))
+    : undefined;
 
-  if (!src || hasError) {
+  if (!coverUrl) {
     return (
       <div
         className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br p-5 text-center ${pickGradient(
@@ -63,11 +71,11 @@ export function GameCover({
 
   return (
     <img
-      src={src}
+      src={coverUrl}
       alt={`Portada de ${title}`}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
+      onError={() => setFailedUrls((prev) => [...prev, coverUrl])}
       className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${className}`}
     />
   );

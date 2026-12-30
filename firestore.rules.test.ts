@@ -1,180 +1,332 @@
 /**
- * Payload-First Security Test Specification for XPlay Anywhere Deals Firestore Rules.
- * Verifies all 12 Dirty Dozen adversarial payloads against firestore.rules.
+ * Pruebas de `firestore.rules` contra el emulador de Firebase: `npm run test:rules`.
  *
- * Run against Firebase Emulator Suite when available:
- *   firebase emulators:exec "npx tsx firestore.rules.test.ts"
+ * Cada ataque de `security_spec.md` parte de una operación que sí está permitida y cambia una
+ * sola cosa, así que un rechazo se debe a esa regla y no a un dato que faltaba.
  */
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where,
+  writeBatch,
+  type Firestore,
+} from 'firebase/firestore';
+import { ADMIN_EMAIL } from './src/utils/admin';
 
-export interface DirtyDozenCase {
-  id: number;
-  name: string;
-  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
-  path: string;
-  auth: { uid: string; email: string; email_verified: boolean } | null;
-  payload?: Record<string, unknown>;
-  expectedResult: 'PERMISSION_DENIED';
-}
+const PAST = Timestamp.fromMillis(Date.UTC(2020, 0, 1));
+const GAME = '9NBLGGH4NNS1';
+const SNAPSHOT = 'catalogSnapshots/playAnywhere';
 
-export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
-  {
-    id: 1,
-    name: 'Cross-user PII Read',
-    operation: 'get',
-    path: 'users/userA',
-    auth: { uid: 'userB', email: 'b@example.com', email_verified: true },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 2,
-    name: 'User Collection Enumeration',
-    operation: 'list',
-    path: 'users',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 3,
-    name: 'Unverified Email Write',
-    operation: 'create',
-    path: 'users/userA/lists/list_1',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: false },
-    payload: {
-      id: 'list_1',
-      ownerId: 'userA',
-      name: 'Saga Metro',
-      description: '',
-      systemKind: 'custom',
-      accent: 'blue',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 4,
-    name: 'Ghost Field Injection (Shadow Write)',
-    operation: 'create',
-    path: 'users/userA/lists/list_ghost',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      id: 'list_ghost',
-      ownerId: 'userA',
-      name: 'Ghost List',
-      description: '',
-      systemKind: 'custom',
-      accent: 'blue',
-      isAdmin: true,
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 5,
-    name: 'Identity Spoofing on List Create',
-    operation: 'create',
-    path: 'users/userA/lists/list_spoof',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      id: 'list_spoof',
-      ownerId: 'userB',
-      name: 'Spoofed',
-      description: '',
-      systemKind: 'custom',
-      accent: 'green',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 6,
-    name: 'Client Timestamp Forgery',
-    operation: 'create',
-    path: 'users/userA/lists/list_time',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      id: 'list_time',
-      ownerId: 'userA',
-      name: 'Backdated',
-      description: '',
-      systemKind: 'custom',
-      accent: 'amber',
-      createdAt: '2020-01-01T00:00:00Z',
-      updatedAt: '2020-01-01T00:00:00Z',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 7,
-    name: 'Immutable Field Tampering',
-    operation: 'update',
-    path: 'users/userA/lists/owned',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      ownerId: 'userB',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 8,
-    name: 'Value Poisoning (Oversized Name)',
-    operation: 'update',
-    path: 'users/userA/lists/owned',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      name: 'X'.repeat(200),
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 9,
-    name: 'Invalid Enum Injection',
-    operation: 'create',
-    path: 'users/userA/lists/list_enum',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      id: 'list_enum',
-      ownerId: 'userA',
-      name: 'Invalid Enum',
-      description: '',
-      systemKind: 'superadmin',
-      accent: 'neon',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 10,
-    name: 'Orphaned ListItem Write',
-    operation: 'create',
-    path: 'users/userA/listItems/nonexistent__9NBLGGH4NNS1',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      ownerId: 'userA',
-      listId: 'nonexistent',
-      productId: '9NBLGGH4NNS1',
-      title: 'Orphan Game',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 11,
-    name: 'Composite ID Mismatch',
-    operation: 'create',
-    path: 'users/userA/listItems/owned__DIFFERENT',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      ownerId: 'userA',
-      listId: 'owned',
-      productId: '9NBLGGH4NNS1',
-      title: 'Mismatched Item',
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-  {
-    id: 12,
-    name: 'Terminal Flag Reversion (defaultListsSeeded true -> false)',
-    operation: 'update',
-    path: 'users/userA',
-    auth: { uid: 'userA', email: 'a@example.com', email_verified: true },
-    payload: {
-      defaultListsSeeded: false,
-    },
-    expectedResult: 'PERMISSION_DENIED',
-  },
-];
+let env: RulesTestEnvironment;
+let ana: Firestore;
+let anaUnverified: Firestore;
+let beto: Firestore;
+let admin: Firestore;
+let adminUnverified: Firestore;
+let visitor: Firestore;
+
+type Fields = Record<string, unknown>;
+
+const profile = (changes: Fields = {}) => ({
+  uid: 'ana',
+  displayName: 'Ana',
+  email: 'ana@example.com',
+  photoURL: '',
+  defaultListsSeeded: true,
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...changes,
+});
+
+const list = (id: string, changes: Fields = {}) => ({
+  id,
+  ownerId: 'ana',
+  name: 'Saga Metro',
+  description: '',
+  systemKind: 'custom',
+  accent: 'blue',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...changes,
+});
+
+const item = (changes: Fields = {}) => ({
+  ownerId: 'ana',
+  listId: 'owned',
+  productId: GAME,
+  title: 'Metro Exodus',
+  addedAt: serverTimestamp(),
+  ...changes,
+});
+
+const curation = (changes: Fields = {}) => ({
+  productId: GAME,
+  titleSnapshot: 'Metro Exodus',
+  status: 'partial',
+  crossBuy: true,
+  crossSave: false,
+  sharedAchievements: false,
+  note: '',
+  updatedByUid: 'admin',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...changes,
+});
+
+const snapshot = (changes: Fields = {}) => ({
+  schemaVersion: 1,
+  count: 0,
+  payload: '[]',
+  updatedAt: serverTimestamp(),
+  ...changes,
+});
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-xdeals',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+  });
+  const as = (uid: string, email: string, verified = true) =>
+    env
+      .authenticatedContext(uid, { email, email_verified: verified })
+      .firestore() as unknown as Firestore;
+  ana = as('ana', 'ana@example.com');
+  anaUnverified = as('ana', 'ana@example.com', false);
+  beto = as('beto', 'beto@example.com');
+  admin = as('admin', ADMIN_EMAIL);
+  adminUnverified = as('admin', ADMIN_EMAIL, false);
+  visitor = env.unauthenticatedContext().firestore() as unknown as Firestore;
+});
+
+after(() => env.cleanup());
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore() as unknown as Firestore;
+    await setDoc(doc(db, 'users/ana'), profile());
+    await setDoc(doc(db, 'users/ana/lists/owned'), list('owned'));
+    await setDoc(doc(db, `users/ana/listItems/owned__${GAME}`), item());
+    await setDoc(doc(db, `catalogCurations/${GAME}`), curation());
+    await setDoc(doc(db, SNAPSHOT), snapshot());
+  });
+});
+
+describe('perfil', () => {
+  it('su dueña lo lee y lo actualiza', async () => {
+    await assertSucceeds(getDoc(doc(ana, 'users/ana')));
+    await assertSucceeds(
+      updateDoc(doc(ana, 'users/ana'), {
+        displayName: 'Ana B.',
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  it('una cuenta nueva crea su perfil y sus listas iniciales juntos', async () => {
+    const batch = writeBatch(beto);
+    const own = { ownerId: 'beto' };
+    batch.set(
+      doc(beto, 'users/beto'),
+      profile({ uid: 'beto', email: 'beto@example.com' })
+    );
+    batch.set(
+      doc(beto, 'users/beto/lists/owned'),
+      list('owned', { ...own, systemKind: 'owned' })
+    );
+    batch.set(
+      doc(beto, 'users/beto/lists/wishlist'),
+      list('wishlist', { ...own, systemKind: 'wishlist' })
+    );
+    await assertSucceeds(batch.commit());
+  });
+
+  it('1. otra persona no puede leerlo', () =>
+    assertFails(getDoc(doc(beto, 'users/ana'))));
+
+  it('2. nadie puede listar las cuentas', () =>
+    assertFails(getDocs(collection(ana, 'users'))));
+
+  it('12. las listas iniciales no se pueden volver a marcar como pendientes', () =>
+    assertFails(
+      updateDoc(doc(ana, 'users/ana'), {
+        defaultListsSeeded: false,
+        updatedAt: serverTimestamp(),
+      })
+    ));
+});
+
+describe('listas', () => {
+  const create = (db: Firestore, changes: Fields = {}, id = 'nueva') =>
+    setDoc(doc(db, `users/ana/lists/${id}`), list(id, changes));
+  const update = (db: Firestore, changes: Fields) =>
+    updateDoc(doc(db, 'users/ana/lists/owned'), {
+      updatedAt: serverTimestamp(),
+      ...changes,
+    });
+
+  it('su dueña las crea, consulta, edita y borra', async () => {
+    await assertSucceeds(create(ana));
+    await assertSucceeds(update(ana, { name: 'Resident Evil', accent: 'rose' }));
+    await assertSucceeds(
+      getDocs(
+        query(collection(ana, 'users/ana/lists'), where('ownerId', '==', 'ana'))
+      )
+    );
+    await assertSucceeds(deleteDoc(doc(ana, 'users/ana/lists/owned')));
+  });
+
+  it('otra persona no puede leerlas, crearlas ni borrarlas', async () => {
+    await assertFails(getDoc(doc(beto, 'users/ana/lists/owned')));
+    await assertFails(create(beto));
+    await assertFails(deleteDoc(doc(beto, 'users/ana/lists/owned')));
+  });
+
+  it('3. un correo sin verificar no puede escribir', () =>
+    assertFails(create(anaUnverified)));
+  it('4. no acepta campos adicionales', () =>
+    assertFails(create(ana, { isAdmin: true })));
+  it('5. no acepta otro dueño', () =>
+    assertFails(create(ana, { ownerId: 'beto' })));
+  it('6. no acepta fechas falsas', () =>
+    assertFails(create(ana, { createdAt: PAST })));
+  it('7. el dueño y la fecha de creación no cambian', async () => {
+    await assertFails(update(ana, { ownerId: 'beto' }));
+    await assertFails(update(ana, { createdAt: PAST }));
+  });
+  it('8. el nombre tiene un máximo de 60 caracteres', async () => {
+    await assertSucceeds(update(ana, { name: 'X'.repeat(60) }));
+    await assertFails(update(ana, { name: 'X'.repeat(61) }));
+  });
+  it('9. no acepta colores ni tipos desconocidos', async () => {
+    await assertFails(create(ana, { accent: 'neon-pink' }));
+    await assertFails(create(ana, { systemKind: 'admin' }));
+  });
+});
+
+describe('juegos en listas', () => {
+  const add = (id: string, changes: Fields = {}) =>
+    setDoc(doc(ana, `users/ana/listItems/${id}`), item(changes));
+
+  it('su dueña los agrega y los quita', async () => {
+    await assertSucceeds(add('owned__9OTRO', { productId: '9OTRO' }));
+    await assertSucceeds(
+      deleteDoc(doc(ana, `users/ana/listItems/owned__${GAME}`))
+    );
+  });
+
+  it('se puede crear una lista con su primer juego', async () => {
+    const batch = writeBatch(ana);
+    batch.set(doc(ana, 'users/ana/lists/nueva'), list('nueva'));
+    batch.set(
+      doc(ana, `users/ana/listItems/nueva__${GAME}`),
+      item({ listId: 'nueva' })
+    );
+    await assertSucceeds(batch.commit());
+  });
+
+  it('10. la lista debe existir', () =>
+    assertFails(add(`fantasma__${GAME}`, { listId: 'fantasma' })));
+  it('11. el identificador debe corresponder a la lista y al juego', () =>
+    assertFails(add('owned__DISTINTO', { productId: '9OTRO' })));
+});
+
+describe('curación del catálogo', () => {
+  const path = (id = '9NUEVO') => `catalogCurations/${id}`;
+  const create = (db: Firestore, changes: Fields = {}) =>
+    setDoc(doc(db, path()), curation({ productId: '9NUEVO', ...changes }));
+
+  it('cualquiera la lee y solo la cuenta administradora la edita', async () => {
+    await assertSucceeds(getDocs(collection(visitor, 'catalogCurations')));
+    await assertSucceeds(create(admin));
+    await assertSucceeds(
+      updateDoc(doc(admin, path(GAME)), {
+        note: 'Revisado',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(admin, path(GAME))));
+  });
+
+  it('13. nadie más puede crearla, editarla ni borrarla', async () => {
+    await assertFails(create(beto, { updatedByUid: 'beto' }));
+    await assertFails(create(visitor));
+    await assertFails(create(adminUnverified));
+    await assertFails(
+      updateDoc(doc(beto, path(GAME)), {
+        note: 'x',
+        updatedByUid: 'beto',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(deleteDoc(doc(beto, path(GAME))));
+  });
+
+  it('14. el estado debe corresponder a lo comprobado', async () => {
+    await assertFails(create(admin, { status: 'verified' }));
+    await assertFails(create(admin, { status: 'excluded' }));
+  });
+
+  it('15. limita la nota a 240 caracteres y no acepta campos adicionales', async () => {
+    await assertSucceeds(create(admin, { note: 'x'.repeat(240) }));
+    await assertFails(
+      updateDoc(doc(admin, path()), {
+        note: 'x'.repeat(241),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await env.clearFirestore();
+    await assertFails(create(admin, { adminEmail: 'x@example.com' }));
+  });
+});
+
+describe('copia pública de la curación', () => {
+  const save = (db: Firestore, changes: Fields = {}, path = SNAPSHOT) =>
+    setDoc(doc(db, path), snapshot(changes));
+
+  it('cualquiera la lee, aunque todavía no exista', async () => {
+    await assertSucceeds(getDoc(doc(visitor, SNAPSHOT)));
+    await env.clearFirestore();
+    await assertSucceeds(getDoc(doc(visitor, SNAPSHOT)));
+  });
+
+  it('la cuenta administradora la crea y la reemplaza', async () => {
+    await assertSucceeds(save(admin, { count: 3 }));
+    await env.clearFirestore();
+    await assertSucceeds(save(admin));
+  });
+
+  it('16. nadie más puede escribirla ni listarla', async () => {
+    await assertFails(save(visitor));
+    await assertFails(save(beto));
+    await assertFails(save(adminUnverified));
+    await assertFails(deleteDoc(doc(beto, SNAPSHOT)));
+    await assertFails(getDocs(collection(visitor, 'catalogSnapshots')));
+  });
+
+  it('17. solo admite un documento, con su formato y tamaño', async () => {
+    await assertFails(save(admin, {}, 'catalogSnapshots/otro'));
+    await assertFails(getDoc(doc(visitor, 'catalogSnapshots/otro')));
+    await assertFails(save(admin, { extra: 1 }));
+    await assertFails(save(admin, { updatedAt: PAST }));
+    await assertFails(save(admin, { payload: [] }));
+    await assertSucceeds(save(admin, { payload: 'a'.repeat(1_000_000) }));
+    await assertFails(save(admin, { payload: 'a'.repeat(1_000_001) }));
+  });
+});

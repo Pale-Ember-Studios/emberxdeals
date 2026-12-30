@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useUserLists } from '../contexts/UserListsContext';
-import { sanitizeProductId } from '../services/listsService';
+import { sanitizeProductId } from '../utils/productId';
 import { LIST_ACCENT_META, LIST_NAME_MAX } from '../types/lists';
 
 interface CardQuickListsBarProps {
@@ -43,6 +43,7 @@ export function CardQuickListsBar({
   const [isAutoCreatingWishlist, setIsAutoCreatingWishlist] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const cleanProductId = sanitizeProductId(productId);
   const memberListIds = productToListIds.get(cleanProductId);
@@ -109,6 +110,7 @@ export function CardQuickListsBar({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsPopoverOpen(false);
+        triggerRef.current?.focus();
       }
     };
 
@@ -271,6 +273,7 @@ export function CardQuickListsBar({
 
         {/* Botón rápido 3: + Listas (selector de cualquier lista) */}
         <button
+          ref={triggerRef}
           type="button"
           aria-expanded={isPopoverOpen}
           aria-label={`Agregar o quitar ${title} en cualquier lista`}

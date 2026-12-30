@@ -8,28 +8,19 @@ import {
   type ReactNode,
 } from 'react';
 import { isFirebaseConfigured } from '../firebase';
-import {
-  batchApplyCatalogCurations,
-  deleteCatalogCuration,
-  publishCurationSnapshot,
-  saveCatalogCuration,
-  subscribeCatalogCurations,
-  subscribePublicCurations,
-  type BulkCurationOperation,
-} from '../services/curationService';
-import { sanitizeProductId } from '../services/listsService';
+import type { BulkCurationOperation } from '../services/curationService';
 import type { CatalogCuration, CurationSaveInput } from '../types/curation';
+import { ADMIN_EMAIL } from '../utils/admin';
+import { sanitizeProductId } from '../utils/productId';
 import { useUserLists } from './UserListsContext';
 
-const RAW_ADMIN_EMAIL =
-  typeof import.meta.env.VITE_ADMIN_EMAIL === 'string' &&
-  import.meta.env.VITE_ADMIN_EMAIL.trim()
-    ? import.meta.env.VITE_ADMIN_EMAIL.trim()
-    : 'theneonspartan@gmail.com';
+/** Se descarga aparte para que el catálogo aparezca sin esperar al SDK de Firestore. */
+const loadCurationService = () => import('../services/curationService');
 
-const ADMIN_EMAIL = RAW_ADMIN_EMAIL.replace(/^["']+|["']+$/g, '')
-  .trim()
-  .toLowerCase();
+if (isFirebaseConfigured) {
+  // Adelanta la descarga; si falla, el efecto de abajo reintenta y avisa.
+  loadCurationService().catch(() => {});
+}
 
 /** Agrupa cambios seguidos del administrador en una sola escritura de la copia pública. */
 const PUBLISH_DELAY_MS = 800;
@@ -110,6 +101,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
 
     const publish = async (items: CatalogCuration[]) => {
       try {
+        const { publishCurationSnapshot } = await loadCurationService();
         await publishCurationSnapshot(items);
         if (!cancelled) setPublicCopyError(null);
       } catch (error) {
@@ -130,16 +122,22 @@ export function CurationProvider({ children }: { children: ReactNode }) {
 
     // El administrador trabaja sobre la colección completa y mantiene al día la copia
     // pública; al abrir la página también corrige cualquier diferencia que haya quedado.
-    const unsub = isAdmin
-      ? subscribeCatalogCurations((items, isServerState) => {
-          handleData(items);
-          if (cancelled || !isServerState) return;
-          if (publishTimer !== null) window.clearTimeout(publishTimer);
-          publishTimer = window.setTimeout(() => {
-            publishQueue = publishQueue.then(() => publish(items));
-          }, PUBLISH_DELAY_MS);
-        }, handleError)
-      : subscribePublicCurations(handleData, handleError);
+    let unsub: (() => void) | null = null;
+    loadCurationService()
+      .then((service) => {
+        if (cancelled) return;
+        unsub = isAdmin
+          ? service.subscribeCatalogCurations((items, isServerState) => {
+              handleData(items);
+              if (cancelled || !isServerState) return;
+              if (publishTimer !== null) window.clearTimeout(publishTimer);
+              publishTimer = window.setTimeout(() => {
+                publishQueue = publishQueue.then(() => publish(items));
+              }, PUBLISH_DELAY_MS);
+            }, handleError)
+          : service.subscribePublicCurations(handleData, handleError);
+      })
+      .catch(handleError);
 
     return () => {
       cancelled = true;
@@ -149,7 +147,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
       if (publishTimer !== null) {
         window.clearTimeout(publishTimer);
       }
-      unsub();
+      unsub?.();
     };
   }, [authReady, isAdmin, retryTick]);
 
@@ -185,6 +183,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
       });
 
       try {
+        const { saveCatalogCuration } = await loadCurationService();
         const saved = await saveCatalogCuration(user.uid, input, hasExisting);
         setCurationsError(null);
         if (saved.status === 'excluded') {
@@ -228,6 +227,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
       });
 
       try {
+        const { deleteCatalogCuration } = await loadCurationService();
         await deleteCatalogCuration(pid);
         setCurationsError(null);
         showToast(
@@ -265,6 +265,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
 
       const existingIds = new Set(curationsMap.keys());
       try {
+        const { batchApplyCatalogCurations } = await loadCurationService();
         const applied = await batchApplyCatalogCurations(
           user.uid,
           operations,

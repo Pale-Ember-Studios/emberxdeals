@@ -150,7 +150,7 @@ function annotate(level, message) {
   }
 }
 
-function slugify(text) {
+export function slugify(text) {
   return String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

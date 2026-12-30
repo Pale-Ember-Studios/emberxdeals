@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -8,44 +8,43 @@ import {
   SearchX,
   X,
 } from 'lucide-react';
-import { AdminCurationPanel } from './components/AdminCurationPanel';
 import { CatalogToolbar } from './components/CatalogToolbar';
 import { FilterSidebar, type CatalogCounts } from './components/FilterSidebar';
 import { GameCard } from './components/GameCard';
 import { GameDetailModal } from './components/GameDetailModal';
 import { Header } from './components/Header';
+import { LazyBoundary } from './components/LazyBoundary';
 import { ListEditorModal } from './components/ListEditorModal';
 import { PaginationBar } from './components/PaginationBar';
 import { useCuration } from './contexts/CurationContext';
 import { useUserLists } from './contexts/UserListsContext';
+import { useCatalogUrl } from './hooks/useCatalogUrl';
 import {
   fetchDeals,
   formatTimeAgo,
   isStalePrice,
 } from './services/dataService';
-import { sanitizeProductId } from './services/listsService';
 import { matchesCurationFilter } from './types/curation';
 import type { FilterState, GameDeal } from './types/deals';
 import type { UserList } from './types/lists';
+import {
+  buildCatalogSearch,
+  INITIAL_FILTERS,
+  readCatalogFilters,
+} from './utils/catalogUrl';
+import { sanitizeProductId } from './utils/productId';
+import { SHARE_MESSAGES, shareLink } from './utils/share';
+import { normalizeSearchText } from './utils/text';
+
+/** Solo lo usa la cuenta administradora, así que los visitantes no lo descargan. */
+const AdminCurationPanel = lazy(() =>
+  import('./components/AdminCurationPanel').then((module) => ({
+    default: module.AdminCurationPanel,
+  }))
+);
 
 const PAGE_SIZE = 60;
 const SIDEBAR_STORAGE_KEY = 'xdeals_mx_sidebar_open';
-
-const INITIAL_FILTERS: FilterState = {
-  searchQuery: '',
-  onlyOnSale: false,
-  onlyGamePassDeals: false,
-  onlyHistoricalLow: false,
-  onlyGamePass: false,
-  availabilityFilter: 'all',
-  maxPriceMxn: null,
-  handheldFilter: 'all',
-  curationFilter: 'all',
-  hidePartialPlayAnywhere: false,
-  selectedListId: null,
-  hideOwned: false,
-  sortBy: 'discount_desc',
-};
 
 function getInitialSidebarState(): boolean {
   try {
@@ -115,6 +114,7 @@ export default function App() {
     editList,
     removeList,
     toastMessage,
+    showToast,
     dismissToast,
   } = useUserLists();
 
@@ -129,9 +129,17 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    ...INITIAL_FILTERS,
+    ...readCatalogFilters(window.location.search),
+  }));
+  const { openProductId, openGame, closeGame } = useCatalogUrl(
+    filters,
+    setFilters
+  );
+  // Juego con el que se entró al sitio, para avisar si ya no está en el catálogo
+  const linkedProductId = useRef(openProductId);
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedDeal, setSelectedDeal] = useState<GameDeal | null>(null);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState<boolean>(
     getInitialSidebarState
   );
@@ -234,6 +242,24 @@ export default function App() {
       return curationsMap.get(pid)?.status !== 'excluded';
     });
   }, [deals, curationsMap]);
+
+  const selectedDeal = useMemo(
+    () =>
+      openProductId
+        ? activeDeals.find(
+            (deal) => sanitizeProductId(deal.storeProductId) === openProductId
+          ) ?? null
+        : null,
+    [activeDeals, openProductId]
+  );
+
+  useEffect(() => {
+    if (!openProductId || selectedDeal || isLoading || loadFailed) return;
+    if (linkedProductId.current === openProductId) {
+      showToast('Ese juego ya no está en el catálogo');
+    }
+    closeGame();
+  }, [openProductId, selectedDeal, isLoading, loadFailed, closeGame, showToast]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -363,8 +389,19 @@ export default function App() {
     };
   }, [activeDeals, lists, listIdToProductIds, ownedProductIds, curationsMap]);
 
+  const searchTexts = useMemo(
+    () =>
+      new Map(
+        deals.map((deal) => [
+          deal.listingId,
+          `${normalizeSearchText(deal.title)}\n${normalizeSearchText(deal.publisher)}`,
+        ])
+      ),
+    [deals]
+  );
+
   const filteredDeals = useMemo(() => {
-    const query = filters.searchQuery.trim().toLowerCase();
+    const query = normalizeSearchText(filters.searchQuery);
     const activeListProducts = filters.selectedListId
       ? listIdToProductIds.get(filters.selectedListId) ?? new Set<string>()
       : null;
@@ -389,10 +426,8 @@ export default function App() {
         return false;
       }
 
-      if (query) {
-        const inTitle = deal.title.toLowerCase().includes(query);
-        const inPublisher = deal.publisher.toLowerCase().includes(query);
-        if (!inTitle && !inPublisher) return false;
+      if (query && !searchTexts.get(deal.listingId)?.includes(query)) {
+        return false;
       }
       if (filters.onlyOnSale && deal.bestDiscountPercent <= 0) return false;
       if (filters.onlyGamePassDeals && !deal.hasExclusiveGamePassDeal) {
@@ -454,7 +489,14 @@ export default function App() {
       }
       return a.title.localeCompare(b.title, 'es-MX');
     });
-  }, [activeDeals, filters, listIdToProductIds, ownedProductIds, curationsMap]);
+  }, [
+    activeDeals,
+    searchTexts,
+    filters,
+    listIdToProductIds,
+    ownedProductIds,
+    curationsMap,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredDeals.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -468,6 +510,16 @@ export default function App() {
     const clamped = Math.max(1, Math.min(totalPages, nextPage));
     setCurrentPage(clamped);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectDeal = useCallback(
+    (deal: GameDeal) => openGame(sanitizeProductId(deal.storeProductId)),
+    [openGame]
+  );
+
+  const share = async (title: string, search: string) => {
+    const message = SHARE_MESSAGES[await shareLink(title, search)];
+    if (message) showToast(message);
   };
 
   const openCreateListModal = () => {
@@ -612,6 +664,9 @@ export default function App() {
             selectedListName={selectedList?.name ?? null}
             onUpdateFilter={updateFilter}
             onResetFilters={resetFilters}
+            onShare={() =>
+              share('Ofertas Xbox Play Anywhere', buildCatalogSearch(filters))
+            }
           />
 
           {isLoading ? (
@@ -696,7 +751,7 @@ export default function App() {
                   <GameCard
                     key={deal.listingId}
                     deal={deal}
-                    onSelect={setSelectedDeal}
+                    onSelect={handleSelectDeal}
                   />
                 ))}
               </div>
@@ -730,7 +785,16 @@ export default function App() {
 
       <GameDetailModal
         deal={selectedDeal}
-        onClose={() => setSelectedDeal(null)}
+        onClose={closeGame}
+        onShare={(deal) =>
+          share(
+            deal.title,
+            buildCatalogSearch(
+              INITIAL_FILTERS,
+              sanitizeProductId(deal.storeProductId)
+            )
+          )
+        }
       />
 
       <ListEditorModal
@@ -742,11 +806,25 @@ export default function App() {
       />
 
       {isAdmin && (
-        <AdminCurationPanel
-          isOpen={adminPanelOpen}
-          onClose={() => setAdminPanelOpen(false)}
-          allDeals={deals}
-        />
+        <LazyBoundary
+          loading={null}
+          failed={
+            adminPanelOpen && (
+              <div
+                role="alert"
+                className="fixed bottom-5 left-5 z-50 rounded-xl border border-[#2B303B] bg-[#2E2023] px-3.5 py-2.5 text-xs font-medium text-[#DF8E92] shadow-2xl"
+              >
+                No se pudo abrir el panel de curación. Recarga la página.
+              </div>
+            )
+          }
+        >
+          <AdminCurationPanel
+            isOpen={adminPanelOpen}
+            onClose={() => setAdminPanelOpen(false)}
+            allDeals={deals}
+          />
+        </LazyBoundary>
       )}
 
       {toastMessage && (
