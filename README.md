@@ -15,7 +15,7 @@ Catálogo de juegos **Xbox Play Anywhere** con precios de México (MXN): ofertas
 
 | Parte | Qué hace |
 |---|---|
-| `scripts/sync-xbox.mjs` | Cada día lee el catálogo de Xbox y guarda los precios en Supabase. Lo ejecuta GitHub Actions a las 6:00 a. m. (CDMX). |
+| `scripts/sync-xbox.mjs` | Cada día lee el catálogo de Xbox y guarda los precios en Supabase. Lo ejecuta GitHub Actions, programado a las 6:17 a. m. (CDMX), aunque GitHub suele iniciarlo varias horas después. |
 | Supabase | Guarda juegos, precios e historial. La web solo puede leer. |
 | `src/` | La web (React y Vite), publicada en Vercel. |
 | Firebase | Inicio de sesión con Google, listas personales y curación del catálogo. |
