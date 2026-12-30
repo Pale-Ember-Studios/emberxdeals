@@ -21,8 +21,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerified()
-        && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'theneonspartan@gmail.com';
+        && request.auth.uid == 'MwnZZ79o0lWzqdQRnHrzgOurq0z2';
     }
 
     function isOwner(userId) {

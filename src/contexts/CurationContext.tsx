@@ -10,7 +10,7 @@ import {
 import { isFirebaseConfigured } from '../firebase';
 import type { BulkCurationOperation } from '../services/curationService';
 import type { CatalogCuration, CurationSaveInput } from '../types/curation';
-import { ADMIN_EMAIL } from '../utils/admin';
+import { ADMIN_UID } from '../utils/admin';
 import { sanitizeProductId } from '../utils/productId';
 import { useUserLists } from './UserListsContext';
 
@@ -60,10 +60,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
     () => new Set()
   );
 
-  const isAdmin = useMemo(() => {
-    if (!user?.email || !user.emailVerified) return false;
-    return user.email.trim().toLowerCase() === ADMIN_EMAIL;
-  }, [user]);
+  const isAdmin = user?.emailVerified === true && user.uid === ADMIN_UID;
 
   useEffect(() => {
     if (!isFirebaseConfigured) {

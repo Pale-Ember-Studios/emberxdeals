@@ -28,7 +28,7 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
-import { ADMIN_EMAIL } from './src/utils/admin';
+import { ADMIN_UID } from './src/utils/admin';
 
 const PAST = Timestamp.fromMillis(Date.UTC(2020, 0, 1));
 const GAME = '9NBLGGH4NNS1';
@@ -85,7 +85,7 @@ const curation = (changes: Fields = {}) => ({
   crossSave: false,
   sharedAchievements: false,
   note: '',
-  updatedByUid: 'admin',
+  updatedByUid: ADMIN_UID,
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
   ...changes,
@@ -111,8 +111,8 @@ before(async () => {
   ana = as('ana', 'ana@example.com');
   anaUnverified = as('ana', 'ana@example.com', false);
   beto = as('beto', 'beto@example.com');
-  admin = as('admin', ADMIN_EMAIL);
-  adminUnverified = as('admin', ADMIN_EMAIL, false);
+  admin = as(ADMIN_UID, 'admin@example.com');
+  adminUnverified = as(ADMIN_UID, 'admin@example.com', false);
   visitor = env.unauthenticatedContext().firestore() as unknown as Firestore;
 });
 

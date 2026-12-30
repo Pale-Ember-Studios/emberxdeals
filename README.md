@@ -45,7 +45,7 @@ bun run dev
 Necesitas cuentas de Supabase, Firebase, GitHub y un servicio para publicar la web, como Vercel.
 
 1. **Supabase.** Crea un proyecto y ejecuta `supabase/schema.sql` en el SQL Editor.
-2. **Firebase.** Crea una aplicación web, activa el inicio de sesión con Google, agrega tu dominio a los autorizados y crea una base de datos de Firestore. Pon tu correo de administrador en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica esas reglas.
+2. **Firebase.** Crea una aplicación web, activa el inicio de sesión con Google, agrega tu dominio a los autorizados y crea una base de datos de Firestore. Inicia sesión una vez, copia tu UID de Authentication > Users y ponlo en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica esas reglas.
 3. **GitHub.** Agrega los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Settings > Secrets and variables > Actions. En un fork, activa también los workflows en la pestaña Actions. Ejecuta el sync a mano la primera vez para llenar el catálogo.
 4. **La web.** Publícala con las variables `VITE_*` de `.env.example`. Si va dentro de una carpeta del dominio, pon esa carpeta en `BASE_PATH` (por ejemplo, `/emberxdeals/`) y la dirección completa en `VITE_SITE_URL`. Nunca pongas ahí `SUPABASE_SERVICE_ROLE_KEY`: es la llave que permite modificar los precios.
 
@@ -75,7 +75,7 @@ GitHub las ejecuta en cada pull request y en `main`.
 
 **Cambiar permisos de Firestore.** Edita `firestore.rules`, ejecuta `npm run test:rules` y publica el contenido en Firebase > Firestore Database > Reglas. Fusionar a `main` no las publica. Elige la base de datos indicada en `VITE_FIREBASE_DATABASE_ID`: el proyecto puede tener bases de otras apps.
 
-**Cambiar la cuenta administradora.** Cambia el correo en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica las reglas. Una prueba avisa si no coinciden.
+**Cambiar la cuenta administradora.** Cambia el UID en `src/utils/admin.ts` y en `isAdmin()` de `firestore.rules`, y publica las reglas. Una prueba avisa si no coinciden.
 
 **Actualizar dependencias.** Usa `bun update` y sube también `bun.lock`: la web y el sync instalan exactamente esas versiones.
 
