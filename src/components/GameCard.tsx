@@ -60,6 +60,7 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
             src={deal.coverUrl}
             title={deal.title}
             publisher={deal.publisher}
+            width={640}
           />
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#1A1D22] via-[#1A1D22]/30 to-transparent sm:h-14"

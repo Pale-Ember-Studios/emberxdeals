@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useUserLists } from '../contexts/UserListsContext';
+import { useDialog } from '../hooks/useDialog';
 import type { CurationFilter } from '../types/curation';
 import type {
   AvailabilityFilter,
@@ -784,24 +784,7 @@ export function FilterSidebar({
   onOpenCreateList,
   onOpenEditList,
 }: FilterSidebarProps) {
-  useEffect(() => {
-    if (!isMobileOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onCloseMobile();
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isMobileOpen, onCloseMobile]);
+  const drawerRef = useDialog<HTMLElement>(isMobileOpen, onCloseMobile);
 
   return (
     <>
@@ -839,7 +822,11 @@ export function FilterSidebar({
             aria-hidden="true"
           />
 
-          <aside className="relative z-10 flex h-full w-full max-w-xs flex-col border-r border-[#2B303B] bg-[#1A1D22] shadow-2xl">
+          <aside
+            ref={drawerRef}
+            tabIndex={-1}
+            className="relative z-10 flex h-full w-full max-w-xs flex-col border-r border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none"
+          >
             <div className="flex items-center justify-between border-b border-[#2B303B] px-4 py-3.5">
               <span className="font-display text-sm font-bold text-[#F2F4F7]">
                 Listas y filtros

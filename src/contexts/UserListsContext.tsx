@@ -20,19 +20,15 @@ import {
   googleProvider,
   isFirebaseConfigured,
 } from '../firebase';
-import {
-  createUserList,
-  deleteUserList,
-  ensureUserProfileAndDefaultLists,
-  sanitizeProductId,
-  setGameListMembership,
-  subscribeUserListItems,
-  subscribeUserLists,
-  updateUserList,
-  type CreateListPayload,
-  type UpdateListPayload,
+import type {
+  CreateListPayload,
+  UpdateListPayload,
 } from '../services/listsService';
 import type { UserList, UserListItem } from '../types/lists';
+import { sanitizeProductId } from '../utils/productId';
+
+/** Se descarga al iniciar sesión: sin cuenta no hay listas. */
+const loadListsService = () => import('../services/listsService');
 
 interface UserListsContextValue {
   user: User | null;
@@ -145,8 +141,10 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
     setListsError(null);
 
     const bootstrap = async () => {
+      let service: Awaited<ReturnType<typeof loadListsService>>;
       try {
-        await ensureUserProfileAndDefaultLists(user);
+        service = await loadListsService();
+        await service.ensureUserProfileAndDefaultLists(user);
       } catch (err) {
         if (cancelled) return;
         console.error('[XPlay Anywhere Deals] Error inicializando perfil:', err);
@@ -168,7 +166,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      unsubLists = subscribeUserLists(
+      unsubLists = service.subscribeUserLists(
         user.uid,
         (nextLists) => {
           if (cancelled) return;
@@ -184,7 +182,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
         }
       );
 
-      unsubItems = subscribeUserListItems(
+      unsubItems = service.subscribeUserListItems(
         user.uid,
         (nextItems) => {
           if (cancelled) return;
@@ -317,6 +315,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
     ): Promise<string | null> => {
       if (!user) return null;
       try {
+        const { createUserList } = await loadListsService();
         const listId = await createUserList(user.uid, payload, initialGame);
         showToast(
           initialGame
@@ -340,6 +339,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
     async (listId: string, payload: UpdateListPayload): Promise<boolean> => {
       if (!user) return false;
       try {
+        const { updateUserList } = await loadListsService();
         await updateUserList(user.uid, listId, payload);
         showToast(`Lista "${payload.name.trim()}" actualizada`);
         return true;
@@ -364,6 +364,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
         .map((item) => item.id);
 
       try {
+        const { deleteUserList } = await loadListsService();
         await deleteUserList(user.uid, listId, itemDocIds);
         showToast(
           target ? `Lista "${target.name}" eliminada` : 'Lista eliminada'
@@ -397,6 +398,7 @@ export function UserListsProvider({ children }: { children: ReactNode }) {
       });
 
       try {
+        const { setGameListMembership } = await loadListsService();
         await setGameListMembership(
           user.uid,
           listId,

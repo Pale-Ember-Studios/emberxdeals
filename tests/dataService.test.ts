@@ -12,11 +12,7 @@ const NOW = Date.parse('2026-12-29T12:00:00Z');
 function row(overrides: Partial<RawListingRow> = {}): RawListingRow {
   return {
     id: 'l1',
-    game_id: 'g1',
     store_product_id: '9TEST0000001',
-    market: 'MX',
-    currency: 'MXN',
-    is_play_anywhere: true,
     is_game_pass: false,
     requires_game_pass_for_deal: false,
     availability_status: 'available',
@@ -28,12 +24,9 @@ function row(overrides: Partial<RawListingRow> = {}): RawListingRow {
     discount_percent: 90,
     deal_ends_at: '2027-01-05T10:00:00+00:00',
     game_pass_deal_ends_at: null,
-    store_url: null,
     updated_at: '2026-12-29T06:00:00+00:00',
     games: {
-      id: 'g1',
       title: 'Juego X',
-      slug: 'juego-x',
       cover_url: null,
       publisher: null,
       release_date: null,
@@ -68,6 +61,13 @@ describe('ofertas', () => {
     assert.equal(d.lowestPrice, 59.9);
     // El historial conserva el precio que sí estuvo vigente
     assert.equal(d.priceHistory[0].salePrice, 59.9);
+  });
+
+  it('arma el enlace a Xbox Store con el título y el producto', () => {
+    assert.equal(
+      deal().storeUrl,
+      'https://www.xbox.com/es-MX/games/store/juego-x/9TEST0000001'
+    );
   });
 
   it('una oferta sin fecha de fin sigue vigente', () => {

@@ -12,7 +12,7 @@ import {
   type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, OperationType } from '../firestore';
 import type { BulkOutcome } from './curationBackup';
 import {
   decodeCurationSnapshot,
