@@ -3,6 +3,7 @@ import { afterEach, describe, it } from 'node:test';
 import {
   computeHistoricalLows,
   computeRefreshCoverage,
+  describeSupabaseKey,
   hideListings,
   isBrowseCaptureComplete,
   paginateBrowseInPage,
@@ -326,5 +327,18 @@ describe('ocultar juegos sin confirmar', () => {
         ids: ['l0', 'l1'],
       },
     ]);
+  });
+});
+
+describe('tipo de llave de Supabase', () => {
+  const jwt = (role) =>
+    `eyJ.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.firma`;
+
+  it('distingue llaves nuevas, antiguas y públicas', () => {
+    assert.equal(describeSupabaseKey('sb_secret_abc'), 'secret');
+    assert.equal(describeSupabaseKey('sb_publishable_abc'), 'publishable');
+    assert.equal(describeSupabaseKey(jwt('service_role')), 'legacy_service_role');
+    assert.equal(describeSupabaseKey(jwt('anon')), 'legacy_anon');
+    assert.equal(describeSupabaseKey('otra-cosa'), 'unknown');
   });
 });

@@ -2481,6 +2481,21 @@ export async function hideListings(supabase, listings) {
   return hidden;
 }
 
+/** Identifica el tipo de llave de Supabase sin mostrar su valor. */
+export function describeSupabaseKey(key) {
+  if (key.startsWith('sb_secret_')) return 'secret';
+  if (key.startsWith('sb_publishable_')) return 'publishable';
+  try {
+    const payload = Buffer.from(key.split('.')[1], 'base64url').toString();
+    const { role } = JSON.parse(payload);
+    if (role === 'service_role') return 'legacy_service_role';
+    if (role === 'anon') return 'legacy_anon';
+  } catch {
+    // No es un JWT: se reporta como desconocida
+  }
+  return 'unknown';
+}
+
 async function main() {
   console.log('===========================================================');
   console.log('XDeals MX - Sincronización Exclusiva Xbox Play Anywhere MX');
@@ -2489,13 +2504,30 @@ async function main() {
 
   const supabaseUrl =
     process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
   if (!supabaseUrl || !serviceRoleKey) {
     console.error(
       '[ERROR FATAL] Faltan variables de entorno requeridas: SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.'
     );
     process.exit(1);
+  }
+
+  const keyType = describeSupabaseKey(serviceRoleKey);
+  if (keyType === 'publishable' || keyType === 'legacy_anon') {
+    annotate(
+      'error',
+      'SUPABASE_SERVICE_ROLE_KEY contiene una llave pública, que no puede guardar precios. Usa la llave secreta (sb_secret_...).'
+    );
+    process.exit(1);
+  }
+  if (keyType === 'legacy_service_role') {
+    annotate(
+      'warning',
+      'El sync usa la llave antigua service_role, que Supabase está retirando. Crea una llave secreta (sb_secret_...) en Settings > API Keys y guárdala en el secreto SUPABASE_SERVICE_ROLE_KEY.'
+    );
+  } else {
+    console.log(`Tipo de llave de Supabase: ${keyType}`);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
