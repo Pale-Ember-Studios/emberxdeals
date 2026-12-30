@@ -639,7 +639,7 @@ export default function App() {
         {/* Contenido principal fluido */}
         <main id="catalogo" className="min-w-0 flex-1">
           {selectedList && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38424A] bg-[#242A2F] px-4 py-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#2A3138] shadow-card px-4 py-3">
               <div className="min-w-0">
                 <h1 className="truncate font-display text-base font-bold text-[#F7F6F3]">
                   {selectedList.name}
@@ -675,7 +675,7 @@ export default function App() {
           ) : loadFailed ? (
             <div
               role="alert"
-              className="flex flex-col items-center justify-center rounded-xl border border-[#38424A] bg-[#242A2F] px-6 py-16 text-center"
+              className="flex flex-col items-center justify-center rounded-xl bg-[#2A3138] shadow-card px-6 py-16 text-center"
             >
               <CloudOff
                 className="h-10 w-10 text-[#8F9598]"
@@ -698,7 +698,7 @@ export default function App() {
               </button>
             </div>
           ) : filteredDeals.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#38424A] bg-[#242A2F] px-6 py-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl bg-[#2A3138] shadow-card px-6 py-16 text-center">
               {isSelectedListEmpty ? (
                 <>
                   <Bookmark

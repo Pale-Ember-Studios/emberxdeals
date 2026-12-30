@@ -258,7 +258,7 @@ function FilterSections({
             <button
               type="button"
               onClick={onOpenCreateList}
-              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#2E363C] px-2 text-[11px] font-semibold text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+              className="inline-flex h-7 items-center gap-1 rounded-md bg-[#343D44] px-2 text-[11px] font-semibold text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
             >
               <Plus className="h-3 w-3 text-[#E0A27A]" aria-hidden="true" />
               <span>Nueva</span>
@@ -268,8 +268,8 @@ function FilterSections({
 
         {!authReady ? (
           <div className="mt-3 space-y-2">
-            <div className="h-8 w-full animate-pulse rounded-lg bg-[#2E363C]" />
-            <div className="h-8 w-5/6 animate-pulse rounded-lg bg-[#2E363C]" />
+            <div className="h-8 w-full animate-pulse rounded-lg bg-[#343D44]" />
+            <div className="h-8 w-5/6 animate-pulse rounded-lg bg-[#343D44]" />
           </div>
         ) : !user ? (
           <div className="mt-2.5 rounded-xl bg-[#1B1B1E] p-3">
@@ -301,8 +301,8 @@ function FilterSections({
               onClick={() => onUpdateFilter('selectedListId', null)}
               className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                 filters.selectedListId === null
-                  ? 'bg-[#333C43] text-[#F7F6F3]'
-                  : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                  ? 'bg-[#3A454D] text-[#F7F6F3]'
+                  : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -319,8 +319,8 @@ function FilterSections({
 
             {listsLoading ? (
               <div className="space-y-1.5 pt-1">
-                <div className="h-8 w-full animate-pulse rounded-lg bg-[#2E363C]" />
-                <div className="h-8 w-full animate-pulse rounded-lg bg-[#2E363C]" />
+                <div className="h-8 w-full animate-pulse rounded-lg bg-[#343D44]" />
+                <div className="h-8 w-full animate-pulse rounded-lg bg-[#343D44]" />
               </div>
             ) : (
               lists.map((list) => {
@@ -334,7 +334,7 @@ function FilterSections({
                     className={`group flex items-center gap-1 rounded-lg transition-colors ${
                       isSelected
                         ? `${accentMeta.softBgClass} ${accentMeta.softTextClass}`
-                        : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                        : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
                     }`}
                   >
                     <button
@@ -383,7 +383,7 @@ function FilterSections({
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                   filters.hideOwned
                     ? 'bg-[#46372F] text-[#E0A27A]'
-                    : 'bg-[#1B1B1E] text-[#C8C9C7] hover:bg-[#2E363C] hover:text-white'
+                    : 'bg-[#1B1B1E] text-[#C8C9C7] hover:bg-[#343D44] hover:text-white'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -411,7 +411,7 @@ function FilterSections({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#ACAFAF] transition-colors hover:bg-[#2E363C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#ACAFAF] transition-colors hover:bg-[#343D44] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             <span>Limpiar</span>
@@ -469,7 +469,7 @@ function FilterSections({
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                   item.active
                     ? item.activeClasses
-                    : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                    : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -494,7 +494,7 @@ function FilterSections({
           <h3 className="text-xs font-semibold text-[#ACAFAF]">
             Verificación Play Anywhere
           </h3>
-          <span className="text-[11px] text-[#8F9598]">Comunidad</span>
+          <span className="text-[11px] text-[#9CA1A3]">Comunidad</span>
         </div>
 
         <div
@@ -520,8 +520,8 @@ function FilterSections({
                   isSubOption ? 'pl-6' : 'pl-2.5'
                 } ${
                   isSelected
-                    ? 'bg-[#333C43] text-[#F7F6F3]'
-                    : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                    ? 'bg-[#3A454D] text-[#F7F6F3]'
+                    : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -575,7 +575,7 @@ function FilterSections({
             className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
               filters.hidePartialPlayAnywhere
                 ? 'bg-[#2D271C] text-[#DFB76A]'
-                : 'bg-[#1B1B1E] text-[#C8C9C7] hover:bg-[#2E363C] hover:text-white'
+                : 'bg-[#1B1B1E] text-[#C8C9C7] hover:bg-[#343D44] hover:text-white'
             }`}
           >
             <span className="flex min-w-0 items-center gap-2">
@@ -598,7 +598,7 @@ function FilterSections({
           <h3 className="text-xs font-semibold text-[#ACAFAF]">
             Compatibilidad portátil
           </h3>
-          <span className="text-[11px] text-[#8F9598]">ROG Xbox Ally</span>
+          <span className="text-[11px] text-[#9CA1A3]">ROG Xbox Ally</span>
         </div>
         <div
           role="radiogroup"
@@ -616,8 +616,8 @@ function FilterSections({
                 onClick={() => onUpdateFilter('handheldFilter', option.value)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                   isSelected
-                    ? 'bg-[#333C43] text-[#F7F6F3]'
-                    : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                    ? 'bg-[#3A454D] text-[#F7F6F3]'
+                    : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -691,7 +691,7 @@ function FilterSections({
                 className={`h-8 rounded-lg px-1.5 text-[11px] font-semibold whitespace-nowrap tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                   isSelected
                     ? 'bg-[#99592F] text-white'
-                    : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#38424A] hover:text-white'
+                    : 'bg-[#343D44] text-[#D7D6D3] hover:bg-[#38424A] hover:text-white'
                 }`}
               >
                 {preset.label}
@@ -706,7 +706,7 @@ function FilterSections({
           </label>
           <div className="relative">
             <span
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#8F9598]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#9CA1A3]"
               aria-hidden="true"
             >
               $
@@ -721,10 +721,10 @@ function FilterSections({
               value={filters.maxPriceMxn ?? ''}
               onChange={(e) => handlePriceInputChange(e.target.value)}
               placeholder="Presupuesto exacto..."
-              className="h-9 w-full rounded-lg border border-[#38424A] bg-[#1B1B1E] pl-7 pr-12 text-xs text-[#F7F6F3] placeholder-[#8F9598] tabular-nums transition-colors focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A]"
+              className="h-9 w-full rounded-lg border border-[#38424A] bg-[#1B1B1E] pl-7 pr-12 text-xs text-[#F7F6F3] placeholder-[#9CA1A3] tabular-nums transition-colors focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A]"
             />
             <span
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-[#8F9598]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-[#9CA1A3]"
               aria-hidden="true"
             >
               MXN
@@ -754,8 +754,8 @@ function FilterSections({
                 }
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                   isSelected
-                    ? 'bg-[#333C43] text-[#F7F6F3]'
-                    : 'text-[#D7D6D3] hover:bg-[#2E363C] hover:text-white'
+                    ? 'bg-[#3A454D] text-[#F7F6F3]'
+                    : 'text-[#D7D6D3] hover:bg-[#343D44] hover:text-white'
                 }`}
               >
                 <span className="truncate">{option.label}</span>
@@ -794,7 +794,7 @@ export function FilterSidebar({
           aria-label="Panel lateral de listas y filtros"
           className="hidden w-[272px] shrink-0 lg:block"
         >
-          <div className="sticky top-[74px] max-h-[calc(100vh-90px)] overflow-y-auto rounded-xl border border-[#38424A] bg-[#242A2F]">
+          <div className="sticky top-[74px] max-h-[calc(100vh-104px)] overflow-y-auto rounded-xl bg-[#2A3138] shadow-card">
             <FilterSections
               filters={filters}
               counts={counts}
@@ -825,7 +825,7 @@ export function FilterSidebar({
           <aside
             ref={drawerRef}
             tabIndex={-1}
-            className="relative z-10 flex h-full w-full max-w-xs flex-col border-r border-[#38424A] bg-[#242A2F] shadow-2xl outline-none"
+            className="relative z-10 flex h-full w-full max-w-xs flex-col border-r border-[#38424A] bg-[#2A3138] shadow-2xl outline-none"
           >
             <div className="flex items-center justify-between border-b border-[#38424A] px-4 py-3.5">
               <span className="font-display text-sm font-bold text-[#F7F6F3]">
@@ -835,7 +835,7 @@ export function FilterSidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Cerrar filtros"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38424A] bg-[#2E363C] text-[#ACAFAF] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38424A] bg-[#343D44] text-[#ACAFAF] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -52,7 +52,7 @@ export const HANDHELD_META: Record<HandheldCompatibility, HandheldMeta> = {
     drawerTitle: 'Aún no probado en dispositivos portátiles',
     drawerDescription:
       'Microsoft todavía no ha publicado una evaluación oficial de compatibilidad portátil para este juego. Al ser Xbox Play Anywhere puedes instalarlo en tu ROG Xbox Ally, pero el rendimiento o la lectura en pantalla aún no están certificados.',
-    badgeClasses: 'bg-[#2E363C] text-[#A5A9AA]',
+    badgeClasses: 'bg-[#343E45] text-[#ACAFAF]',
     drawerContainerClasses: 'border-[#38424A] bg-[#2D343A]',
     drawerTitleClasses: 'text-[#D7D6D3]',
   },
