@@ -2,8 +2,9 @@ name: Sincronizar Precios Xbox MX
 
 on:
   schedule:
-    # Se ejecuta automáticamente todos los días a las 12:00 UTC (06:00 AM CDMX)
-    - cron: '0 12 * * *'
+    # Todos los días a las 12:17 UTC (6:17 a. m. CDMX). GitHub puede iniciarlo horas después:
+    # se evita el minuto 0 porque es cuando más se satura.
+    - cron: '17 12 * * *'
   workflow_dispatch:
 
 permissions:
