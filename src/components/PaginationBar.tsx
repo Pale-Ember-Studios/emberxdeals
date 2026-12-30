@@ -52,16 +52,16 @@ export function PaginationBar({
   return (
     <nav
       aria-label="Paginación del catálogo"
-      className="mt-5 flex flex-col items-center justify-between gap-2.5 rounded-xl border border-[#2B303B] bg-[#1A1D22] px-3 py-2.5 sm:mt-8 sm:flex-row sm:gap-4 sm:px-5 sm:py-3.5"
+      className="mt-5 flex flex-col items-center justify-between gap-2.5 rounded-xl bg-[#2A3138] shadow-card px-3 py-2.5 sm:mt-8 sm:flex-row sm:gap-4 sm:px-5 sm:py-3.5"
     >
       {/* Rango visible */}
-      <p className="whitespace-nowrap text-[11px] text-[#A3AAB5] tabular-nums sm:text-xs">
+      <p className="whitespace-nowrap text-[11px] text-[#ACAFAF] tabular-nums sm:text-xs">
         Mostrando{' '}
-        <span className="font-semibold text-[#F2F4F7]">
+        <span className="font-semibold text-[#F7F6F3]">
           {startItem.toLocaleString('es-MX')}–{endItem.toLocaleString('es-MX')}
         </span>{' '}
         de{' '}
-        <span className="font-semibold text-[#F2F4F7]">
+        <span className="font-semibold text-[#F7F6F3]">
           {totalItems.toLocaleString('es-MX')}
         </span>{' '}
         juegos
@@ -74,7 +74,7 @@ export function PaginationBar({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           aria-label="Página anterior"
-          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-[11px] font-semibold text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#2A2F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-3 sm:text-xs"
+          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#343D44] px-2 text-[11px] font-semibold text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-3 sm:text-xs"
         >
           <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Anterior</span>
@@ -86,7 +86,7 @@ export function PaginationBar({
               <span
                 key={token}
                 aria-hidden="true"
-                className="inline-flex h-8 w-6 items-center justify-center text-xs text-[#747C89] sm:h-10 sm:w-8"
+                className="inline-flex h-8 w-6 items-center justify-center text-xs text-[#9CA1A3] sm:h-10 sm:w-8"
               >
                 …
               </span>
@@ -100,10 +100,10 @@ export function PaginationBar({
               type="button"
               onClick={() => onPageChange(token)}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-10 sm:min-w-10 sm:px-2.5 sm:text-xs ${
+              className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-10 sm:min-w-10 sm:px-2.5 sm:text-xs ${
                 isCurrent
-                  ? 'border-[#107C10] bg-[#107C10] text-white'
-                  : 'border-[#2B303B] bg-[#22262E] text-[#D1D5DB] hover:border-[#3A404E] hover:bg-[#2A2F3A] hover:text-white'
+                  ? 'border-[#99592F] bg-[#99592F] text-white'
+                  : 'border-[#38424A] bg-[#343D44] text-[#D7D6D3] hover:border-[#56626A] hover:bg-[#364047] hover:text-white'
               }`}
             >
               {token}
@@ -116,7 +116,7 @@ export function PaginationBar({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           aria-label="Página siguiente"
-          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-[11px] font-semibold text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#2A2F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-3 sm:text-xs"
+          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#343D44] px-2 text-[11px] font-semibold text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-3 sm:text-xs"
         >
           <span className="hidden sm:inline">Siguiente</span>
           <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function PaginationBar({
       <div className="flex items-center gap-1.5 sm:gap-2">
         <label
           htmlFor="page-jump-select"
-          className="whitespace-nowrap text-[11px] text-[#A3AAB5] sm:text-xs"
+          className="whitespace-nowrap text-[11px] text-[#ACAFAF] sm:text-xs"
         >
           Ir a página
         </label>
@@ -135,7 +135,7 @@ export function PaginationBar({
           id="page-jump-select"
           value={currentPage}
           onChange={(e) => onPageChange(Number(e.target.value))}
-          className="h-8 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-[11px] font-semibold text-[#F2F4F7] tabular-nums transition-colors hover:border-[#3A404E] focus:border-[#78C894] focus:outline-none focus:ring-1 focus:ring-[#78C894] sm:h-10 sm:px-3 sm:text-xs"
+          className="h-8 rounded-lg border border-[#38424A] bg-[#343D44] px-2 text-[11px] font-semibold text-[#F7F6F3] tabular-nums transition-colors hover:border-[#56626A] focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A] sm:h-10 sm:px-3 sm:text-xs"
         >
           {Array.from({ length: totalPages }, (_, idx) => {
             const pageNum = idx + 1;

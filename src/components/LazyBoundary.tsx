@@ -19,7 +19,7 @@ export class LazyBoundary extends Component<
   }
 
   componentDidCatch(error: Error) {
-    console.error('[XPlay Anywhere Deals] No se pudo cargar una sección:', error);
+    console.error('[EmberXDeals] No se pudo cargar una sección:', error);
   }
 
   render() {

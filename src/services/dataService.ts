@@ -447,7 +447,7 @@ export async function fetchPriceHistoryForListing(
     priceHistoryCache.set(deal.listingId, result);
     return result;
   } catch (err) {
-    console.error('[XDeals MX] Error al cargar price_history bajo demanda:', err);
+    console.error('[EmberXDeals] Error al cargar price_history bajo demanda:', err);
     return deal.priceHistory;
   }
 }

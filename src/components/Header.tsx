@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   ChevronDown,
-  Gamepad2,
   Loader2,
   LogIn,
   LogOut,
@@ -14,6 +13,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { EmberXDealsMark } from './BrandMarks';
 import { useCuration } from '../contexts/CurationContext';
 import { useUserLists } from '../contexts/UserListsContext';
 import type { SortOption } from '../types/deals';
@@ -88,7 +88,7 @@ export function Header({
     'Cuenta';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#2B303B] bg-[#14171C]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#38424A] bg-[#1B1B1E]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1920px] flex-wrap items-center gap-x-1.5 gap-y-2 px-2.5 py-2 sm:gap-x-3 sm:gap-y-2.5 sm:px-6 sm:py-2.5 lg:flex-nowrap lg:gap-x-4 lg:px-8">
         {/* Esquina superior izquierda: botón Filtros (solo ícono en móvil) */}
         <div className="order-1 flex shrink-0 items-center">
@@ -96,12 +96,12 @@ export function Header({
             type="button"
             onClick={onToggleDesktopSidebar}
             aria-expanded={isDesktopSidebarOpen}
-            className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] px-3 text-xs font-semibold text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#282D37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] lg:inline-flex"
+            className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#2E363C] px-3 text-xs font-semibold text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] lg:inline-flex"
           >
             {isDesktopSidebarOpen ? (
               <>
                 <PanelLeftClose
-                  className="h-3.5 w-3.5 text-[#A3AAB5]"
+                  className="h-3.5 w-3.5 text-[#ACAFAF]"
                   aria-hidden="true"
                 />
                 <span>Ocultar filtros</span>
@@ -109,12 +109,12 @@ export function Header({
             ) : (
               <>
                 <PanelLeftOpen
-                  className="h-3.5 w-3.5 text-[#78C894]"
+                  className="h-3.5 w-3.5 text-[#E0A27A]"
                   aria-hidden="true"
                 />
                 <span>Mostrar filtros</span>
                 {activeFilterCount > 0 && (
-                  <span className="rounded bg-[#1D2C24] px-1.5 py-0.5 text-[11px] font-semibold text-[#78C894] tabular-nums">
+                  <span className="rounded bg-[#46372F] px-1.5 py-0.5 text-[11px] font-semibold text-[#E0A27A] tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
@@ -131,15 +131,15 @@ export function Header({
                 : 'Abrir filtros'
             }
             title="Filtros"
-            className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-[11px] font-semibold text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#282D37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:gap-2 sm:px-3 sm:text-xs lg:hidden"
+            className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#2E363C] px-2 text-[11px] font-semibold text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:gap-2 sm:px-3 sm:text-xs lg:hidden"
           >
             <SlidersHorizontal
-              className="h-3.5 w-3.5 shrink-0 text-[#78C894]"
+              className="h-3.5 w-3.5 shrink-0 text-[#E0A27A]"
               aria-hidden="true"
             />
             <span className="hidden sm:inline">Filtros</span>
             {activeFilterCount > 0 && (
-              <span className="rounded bg-[#1D2C24] px-1 py-0.5 text-[10px] font-semibold text-[#78C894] tabular-nums sm:px-1.5 sm:text-[11px]">
+              <span className="rounded bg-[#46372F] px-1 py-0.5 text-[10px] font-semibold text-[#E0A27A] tabular-nums sm:px-1.5 sm:text-[11px]">
                 {activeFilterCount}
               </span>
             )}
@@ -158,7 +158,7 @@ export function Header({
                     aria-expanded={accountMenuOpen}
                     aria-label="Menú de cuenta de usuario"
                     title={user.displayName || user.email || 'Cuenta'}
-                    className="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] px-1.5 text-[11px] font-medium text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#282D37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:gap-2 sm:pl-1.5 sm:pr-2.5 sm:text-xs"
+                    className="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#2E363C] px-1.5 text-[11px] font-medium text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:gap-2 sm:pl-1.5 sm:pr-2.5 sm:text-xs"
                   >
                     {user.photoURL && !avatarFailed ? (
                       <img
@@ -169,7 +169,7 @@ export function Header({
                         className="h-5 w-5 rounded-md object-cover sm:h-6 sm:w-6"
                       />
                     ) : (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#1D2C24] text-[10px] font-bold text-[#78C894] sm:h-6 sm:w-6 sm:text-[11px]">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#46372F] text-[10px] font-bold text-[#E0A27A] sm:h-6 sm:w-6 sm:text-[11px]">
                         {userInitial}
                       </span>
                     )}
@@ -177,21 +177,21 @@ export function Header({
                       {firstName}
                     </span>
                     <ChevronDown
-                      className="hidden h-3 w-3 text-[#8C94A3] sm:block sm:h-3.5 sm:w-3.5"
+                      className="hidden h-3 w-3 text-[#9CA1A3] sm:block sm:h-3.5 sm:w-3.5"
                       aria-hidden="true"
                     />
                   </button>
 
                   {accountMenuOpen && (
-                    <div className="absolute left-0 top-10 z-40 w-60 overflow-hidden rounded-xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl sm:left-auto sm:right-0 sm:top-11">
-                      <div className="border-b border-[#2B303B] px-3.5 py-3">
-                        <p className="truncate text-xs font-semibold text-[#F2F4F7]">
+                    <div className="absolute left-0 top-10 z-40 w-60 overflow-hidden rounded-xl border border-[#38424A] bg-[#242A2F] shadow-2xl sm:left-auto sm:right-0 sm:top-11">
+                      <div className="border-b border-[#38424A] px-3.5 py-3">
+                        <p className="truncate text-xs font-semibold text-[#F7F6F3]">
                           {user.displayName || 'Usuario'}
                         </p>
-                        <p className="mt-0.5 truncate text-[11px] text-[#8C94A3]">
+                        <p className="mt-0.5 truncate text-[11px] text-[#9CA1A3]">
                           {user.email}
                         </p>
-                        <p className="mt-1.5 text-[11px] text-[#78C894] tabular-nums">
+                        <p className="mt-1.5 text-[11px] text-[#E0A27A] tabular-nums">
                           {lists.length}{' '}
                           {lists.length === 1
                             ? 'lista activa'
@@ -206,10 +206,10 @@ export function Header({
                             setAccountMenuOpen(false);
                             onOpenCreateList();
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-[#22262E] hover:text-white"
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#D7D6D3] transition-colors hover:bg-[#2E363C] hover:text-white"
                         >
                           <Plus
-                            className="h-3.5 w-3.5 text-[#78C894]"
+                            className="h-3.5 w-3.5 text-[#E0A27A]"
                             aria-hidden="true"
                           />
                           <span>Crear nueva lista</span>
@@ -222,7 +222,7 @@ export function Header({
                               setAccountMenuOpen(false);
                               onOpenAdminCuration();
                             }}
-                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#78C894] transition-colors hover:bg-[#1D2C24]"
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#E0A27A] transition-colors hover:bg-[#46372F]"
                           >
                             <ShieldCheck
                               className="h-3.5 w-3.5"
@@ -259,13 +259,13 @@ export function Header({
                   }}
                   aria-label="Iniciar sesión con Google"
                   title="Iniciar sesión"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#22262E] p-0 text-[11px] font-semibold text-[#F2F4F7] transition-colors hover:border-[#3A404E] hover:bg-[#282D37] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:w-auto sm:px-3 sm:text-xs"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#2E363C] p-0 text-[11px] font-semibold text-[#F7F6F3] transition-colors hover:border-[#56626A] hover:bg-[#364047] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:w-auto sm:px-3 sm:text-xs"
                 >
                   {isSigningIn ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#78C894]" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E0A27A]" />
                   ) : (
                     <LogIn
-                      className="h-3.5 w-3.5 text-[#78C894]"
+                      className="h-3.5 w-3.5 text-[#E0A27A]"
                       aria-hidden="true"
                     />
                   )}
@@ -280,13 +280,13 @@ export function Header({
               type="button"
               onClick={onOpenAdminCuration}
               aria-label="Abrir administrador de curación Play Anywhere"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#2B303B] bg-[#1D2C24] p-0 text-[11px] font-semibold text-[#78C894] transition-colors hover:border-[#3A4D41] hover:bg-[#24392E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2.5 sm:text-xs"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#38424A] bg-[#46372F] p-0 text-[11px] font-semibold text-[#E0A27A] transition-colors hover:border-[#6B4B38] hover:bg-[#54433A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2.5 sm:text-xs"
               title="Abrir administrador de curación Play Anywhere"
             >
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Curación</span>
               {curationsList.length > 0 && (
-                <span className="hidden rounded bg-[#14171C]/70 px-1.5 py-0.5 text-[10px] tabular-nums text-[#C9CFD9] sm:inline">
+                <span className="hidden rounded bg-[#1B1B1E]/70 px-1.5 py-0.5 text-[10px] tabular-nums text-[#C8C9C7] sm:inline">
                   {curationsList.length}
                 </span>
               )}
@@ -294,16 +294,19 @@ export function Header({
           )}
         </div>
 
-        {/* Esquina superior derecha: Logo + título XPlay Anywhere Deals */}
+        {/* Esquina superior derecha: logo, nombre y qué ofrece */}
         <a
           href="#catalogo"
-          className="order-3 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] sm:gap-2 lg:order-4"
+          className="order-3 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] sm:gap-2 lg:order-4"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#107C10] text-white sm:h-8 sm:w-8">
-            <Gamepad2 className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
-          </span>
-          <span className="font-display text-[13px] font-bold tracking-tight text-[#F2F4F7] sm:text-base">
-            XPlay Anywhere <span className="text-[#78C894]">Deals</span>
+          <EmberXDealsMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
+          <span className="flex flex-col gap-1">
+            <span className="font-brand text-[15px] uppercase leading-none tracking-[0.13em] text-[#F7F6F3] sm:text-lg">
+              Ember<span className="text-[#E0A27A]">X</span>Deals
+            </span>
+            <span className="text-[9.5px] leading-none text-[#ACAFAF] sm:text-[11px]">
+              Ofertas de Xbox Play Anywhere en México
+            </span>
           </span>
         </a>
 
@@ -315,7 +318,7 @@ export function Header({
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C94A3] sm:left-3 sm:h-4 sm:w-4"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA1A3] sm:left-3 sm:h-4 sm:w-4"
                 aria-hidden="true"
               />
               <input
@@ -324,14 +327,14 @@ export function Header({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Buscar título o estudio..."
-                className="h-8 w-full rounded-lg border border-[#2B303B] bg-[#1E2229] pl-8 pr-7 text-xs text-[#F2F4F7] placeholder-[#747C89] transition-colors focus:border-[#78C894] focus:outline-none focus:ring-1 focus:ring-[#78C894] sm:h-9 sm:pl-9 sm:pr-8 sm:text-sm"
+                className="h-8 w-full rounded-lg border border-[#38424A] bg-[#2A3136] pl-8 pr-7 text-xs text-[#F7F6F3] placeholder-[#8F9598] transition-colors focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A] sm:h-9 sm:pl-9 sm:pr-8 sm:text-sm"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#A3AAB5] transition-colors hover:bg-[#2B303B] hover:text-white sm:right-2"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#ACAFAF] transition-colors hover:bg-[#38424A] hover:text-white sm:right-2"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -340,8 +343,8 @@ export function Header({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <p className="hidden whitespace-nowrap text-xs text-[#A3AAB5] tabular-nums xl:block">
-              <span className="font-semibold text-[#F2F4F7]">
+            <p className="hidden whitespace-nowrap text-xs text-[#ACAFAF] tabular-nums xl:block">
+              <span className="font-semibold text-[#F7F6F3]">
                 {filteredCount.toLocaleString('es-MX')}
               </span>{' '}
               de {totalCount.toLocaleString('es-MX')} juegos
@@ -349,7 +352,7 @@ export function Header({
 
             <div className="flex items-center gap-1.5">
               <ArrowUpDown
-                className="hidden h-3.5 w-3.5 shrink-0 text-[#8C94A3] sm:block"
+                className="hidden h-3.5 w-3.5 shrink-0 text-[#9CA1A3] sm:block"
                 aria-hidden="true"
               />
               <label htmlFor="sort-select" className="sr-only">
@@ -359,7 +362,7 @@ export function Header({
                 id="sort-select"
                 value={sortBy}
                 onChange={(e) => onSortChange(e.target.value as SortOption)}
-                className="h-8 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-[11px] font-medium text-[#F2F4F7] transition-colors hover:border-[#3A404E] focus:border-[#78C894] focus:outline-none focus:ring-1 focus:ring-[#78C894] sm:h-9 sm:px-2.5 sm:text-xs"
+                className="h-8 rounded-lg border border-[#38424A] bg-[#2E363C] px-2 text-[11px] font-medium text-[#F7F6F3] transition-colors hover:border-[#56626A] focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A] sm:h-9 sm:px-2.5 sm:text-xs"
               >
                 <option value="discount_desc">Mayor descuento</option>
                 <option value="price_asc">Menor precio</option>

@@ -129,9 +129,9 @@ export function getCurationBadgeMeta(
       description:
         'Microsoft incluye la etiqueta oficial Play Anywhere, pero sus capacidades reales (Cross-Buy, Cross-Save y logros) aún no se han comprobado manualmente.',
       tone: 'neutral',
-      badgeClasses: 'bg-[#252A34] text-[#9AA2B0]',
-      panelClasses: 'border-[#2B303B] bg-[#1C2027]',
-      titleClasses: 'text-[#C9CFD9]',
+      badgeClasses: 'bg-[#333C43] text-[#A5A9AA]',
+      panelClasses: 'border-[#38424A] bg-[#262D32]',
+      titleClasses: 'text-[#C8C9C7]',
     };
   }
 
@@ -143,9 +143,9 @@ export function getCurationBadgeMeta(
       description:
         'Comprobado manualmente: incluye compra única (Cross-Buy), progreso sincronizado (Cross-Save) y logros compartidos entre consola Xbox y PC.',
       tone: 'green',
-      badgeClasses: 'bg-[#1D2C24] text-[#78C894]',
-      panelClasses: 'border-[#2B303B] bg-[#17211C]',
-      titleClasses: 'text-[#78C894]',
+      badgeClasses: 'bg-[#1E3027] text-[#86CFA0]',
+      panelClasses: 'border-[#38424A] bg-[#1B2620]',
+      titleClasses: 'text-[#86CFA0]',
     };
   }
 
@@ -194,8 +194,8 @@ export function getCurationBadgeMeta(
         ? 'El progreso se sincroniza entre Xbox y PC, pero se necesita comprar cada versión por separado.'
         : 'Comparte progreso guardado, pero requiere comprar consola y PC por separado y tiene listas de logros independientes.',
       tone: 'blue',
-      badgeClasses: 'bg-[#1E2733] text-[#8DB4E2]',
-      panelClasses: 'border-[#2A3748] bg-[#171F29]',
+      badgeClasses: 'bg-[#2A3A4A] text-[#8DB4E2]',
+      panelClasses: 'border-[#2A3748] bg-[#222D38]',
       titleClasses: 'text-[#8DB4E2]',
     };
   }

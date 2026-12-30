@@ -58,15 +58,15 @@ export const LIST_ACCENT_META: Record<
 > = {
   green: {
     label: 'Verde',
-    dotClass: 'bg-[#78C894]',
-    softBgClass: 'bg-[#1D2C24]',
-    softTextClass: 'text-[#78C894]',
-    swatchClass: 'bg-[#58B979]',
+    dotClass: 'bg-[#86CFA0]',
+    softBgClass: 'bg-[#1E3027]',
+    softTextClass: 'text-[#86CFA0]',
+    swatchClass: 'bg-[#5FB87C]',
   },
   blue: {
     label: 'Azul',
     dotClass: 'bg-[#7EAAD8]',
-    softBgClass: 'bg-[#202935]',
+    softBgClass: 'bg-[#2A3A4A]',
     softTextClass: 'text-[#7EAAD8]',
     swatchClass: 'bg-[#6F9ED0]',
   },
@@ -86,9 +86,9 @@ export const LIST_ACCENT_META: Record<
   },
   slate: {
     label: 'Pizarra',
-    dotClass: 'bg-[#9AA2B0]',
-    softBgClass: 'bg-[#252A34]',
-    softTextClass: 'text-[#C9CFD9]',
-    swatchClass: 'bg-[#8C94A3]',
+    dotClass: 'bg-[#A5A9AA]',
+    softBgClass: 'bg-[#333C43]',
+    softTextClass: 'text-[#C8C9C7]',
+    swatchClass: 'bg-[#9CA1A3]',
   },
 };

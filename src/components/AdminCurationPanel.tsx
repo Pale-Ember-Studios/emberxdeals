@@ -258,7 +258,7 @@ export function AdminCurationPanel({
     const csv = buildCurationsCsv(curationsList);
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(
-      `xplay-curaciones-${stamp}.csv`,
+      `emberxdeals-curaciones-${stamp}.csv`,
       // La marca BOM evita que Excel dañe los acentos de las notas
       `\uFEFF${csv}`,
       'text/csv;charset=utf-8'
@@ -268,7 +268,7 @@ export function AdminCurationPanel({
   const handleExportJson = () => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(
-      `xplay-curaciones-${stamp}.json`,
+      `emberxdeals-curaciones-${stamp}.json`,
       JSON.stringify(curationsList, null, 2),
       'application/json;charset=utf-8'
     );
@@ -382,22 +382,22 @@ export function AdminCurationPanel({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative z-10 flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none sm:h-[92vh]"
+        className="relative z-10 flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#38424A] bg-[#242A2F] shadow-2xl outline-none sm:h-[92vh]"
       >
         {/* Encabezado */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#2B303B] px-3.5 py-3 sm:gap-3 sm:px-5 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#38424A] px-3.5 py-3 sm:gap-3 sm:px-5 sm:py-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1D2C24] text-[#78C894] sm:h-9 sm:w-9">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#46372F] text-[#E0A27A] sm:h-9 sm:w-9">
               <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
                 id="admin-curation-title"
-                className="truncate font-display text-sm font-bold text-[#F2F4F7] sm:text-lg"
+                className="truncate font-display text-sm font-bold text-[#F7F6F3] sm:text-lg"
               >
                 Administrador de Curación Play Anywhere
               </h2>
-              <p className="hidden text-xs text-[#A3AAB5] sm:block">
+              <p className="hidden text-xs text-[#ACAFAF] sm:block">
                 Tus etiquetas y descartes viven en Firestore por Xbox Product ID
                 sin interferir con el sync diario.
               </p>
@@ -409,10 +409,10 @@ export function AdminCurationPanel({
               type="button"
               disabled={curationsList.length === 0}
               onClick={handleExportCsv}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-[#2B303B] hover:text-white disabled:opacity-40 sm:px-2.5"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#38424A] bg-[#2E363C] px-2 text-xs font-medium text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white disabled:opacity-40 sm:px-2.5"
               title="Exportar curaciones a CSV"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#78C894]" />
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#E0A27A]" />
               <span className="hidden sm:inline">CSV</span>
             </button>
 
@@ -420,7 +420,7 @@ export function AdminCurationPanel({
               type="button"
               disabled={curationsList.length === 0}
               onClick={handleExportJson}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#2B303B] bg-[#22262E] px-2 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-[#2B303B] hover:text-white disabled:opacity-40 sm:px-2.5"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#38424A] bg-[#2E363C] px-2 text-xs font-medium text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white disabled:opacity-40 sm:px-2.5"
               title="Exportar respaldo JSON"
             >
               <Download className="h-3.5 w-3.5 text-[#7EAAD8]" />
@@ -431,7 +431,7 @@ export function AdminCurationPanel({
               type="button"
               onClick={onClose}
               aria-label="Cerrar administrador de curación"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2B303B] bg-[#22262E] text-[#A3AAB5] transition-colors hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38424A] bg-[#2E363C] text-[#ACAFAF] transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -439,7 +439,7 @@ export function AdminCurationPanel({
         </div>
 
         {/* Barra de pestañas y buscador */}
-        <div className="flex flex-col gap-2 border-b border-[#2B303B] bg-[#14171C] px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2 border-b border-[#38424A] bg-[#1B1B1E] px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Vistas de curación"
@@ -460,8 +460,8 @@ export function AdminCurationPanel({
                   }}
                   className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-medium transition-colors sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                     selected
-                      ? 'bg-[#262B35] text-white'
-                      : 'text-[#A3AAB5] hover:bg-[#22262E] hover:text-[#F2F4F7]'
+                      ? 'bg-[#333C43] text-white'
+                      : 'text-[#ACAFAF] hover:bg-[#2E363C] hover:text-[#F7F6F3]'
                   }`}
                 >
                   {tab.id === 'bulk' && (
@@ -469,7 +469,7 @@ export function AdminCurationPanel({
                   )}
                   <span>{tab.label}</span>
                   {typeof tab.count === 'number' && (
-                    <span className="rounded bg-[#1A1D22] px-1 py-0.5 text-[10px] tabular-nums text-[#9AA2B0] sm:px-1.5 sm:text-[11px]">
+                    <span className="rounded bg-[#242A2F] px-1 py-0.5 text-[10px] tabular-nums text-[#A5A9AA] sm:px-1.5 sm:text-[11px]">
                       {tab.count.toLocaleString('es-MX')}
                     </span>
                   )}
@@ -480,7 +480,7 @@ export function AdminCurationPanel({
 
           {activeTab !== 'bulk' && (
             <div className="relative w-full lg:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C94A3]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA1A3]" />
               <input
                 type="search"
                 value={searchQuery}
@@ -489,7 +489,7 @@ export function AdminCurationPanel({
                   setPage(1);
                 }}
                 placeholder="Buscar título, estudio o ID..."
-                className="h-8 w-full rounded-lg border border-[#2B303B] bg-[#1A1D22] pl-8 pr-7 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                className="h-8 w-full rounded-lg border border-[#38424A] bg-[#242A2F] pl-8 pr-7 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -499,7 +499,7 @@ export function AdminCurationPanel({
                     setPage(1);
                   }}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#8C94A3] hover:text-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#9CA1A3] hover:text-white"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -525,27 +525,27 @@ export function AdminCurationPanel({
           {activeTab === 'bulk' ? (
             <div className="mx-auto max-w-4xl space-y-5">
               {bulkDoneSummary && (
-                <div className="flex items-center gap-2 rounded-xl bg-[#1D2C24] px-4 py-3 text-xs font-medium text-[#78C894]">
+                <div className="flex items-center gap-2 rounded-xl bg-[#46372F] px-4 py-3 text-xs font-medium text-[#E0A27A]">
                   <BadgeCheck className="h-4 w-4 shrink-0" />
                   <span>{bulkDoneSummary}</span>
                 </div>
               )}
 
-              <div className="rounded-xl border border-[#2B303B] bg-[#14171C] p-4 sm:p-5">
-                <h3 className="font-display text-sm font-bold text-[#F2F4F7]">
+              <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E] p-4 sm:p-5">
+                <h3 className="font-display text-sm font-bold text-[#F7F6F3]">
                   Importar lista comunitaria o CSV en lote
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#A3AAB5]">
+                <p className="mt-1 text-xs leading-relaxed text-[#ACAFAF]">
                   Pega un juego por línea usando su{' '}
-                  <span className="text-[#F2F4F7]">título</span> o{' '}
-                  <span className="text-[#F2F4F7]">Xbox Product ID</span>. Si
+                  <span className="text-[#F7F6F3]">título</span> o{' '}
+                  <span className="text-[#F7F6F3]">Xbox Product ID</span>. Si
                   pegas un CSV o columnas separadas por coma, punto y coma o
                   tabulador con formato{' '}
-                  <span className="text-[#D1D5DB]">
+                  <span className="text-[#D7D6D3]">
                     título_o_id, estado, nota
                   </span>
                   , se respetará el estado por fila (ej.{' '}
-                  <span className="text-[#D1D5DB]">
+                  <span className="text-[#D7D6D3]">
                     descartado, solo cross-buy, solo cross-save, sin logros,
                     verificado
                   </span>
@@ -558,7 +558,7 @@ export function AdminCurationPanel({
                   <div>
                     <label
                       htmlFor="bulk-default-action"
-                      className="block text-xs font-medium text-[#C9CFD9]"
+                      className="block text-xs font-medium text-[#C8C9C7]"
                     >
                       Acción por defecto (para líneas sin columna de estado)
                     </label>
@@ -568,7 +568,7 @@ export function AdminCurationPanel({
                       onChange={(e) =>
                         setBulkDefaultAction(e.target.value as BulkActionMode)
                       }
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#2B303B] bg-[#1A1D22] px-2.5 text-xs text-[#F2F4F7] focus:border-[#78C894] focus:outline-none"
+                      className="mt-1.5 h-9 w-full rounded-lg border border-[#38424A] bg-[#242A2F] px-2.5 text-xs text-[#F7F6F3] focus:border-[#E0A27A] focus:outline-none"
                     >
                       {(Object.keys(BULK_ACTION_LABELS) as BulkActionMode[]).map(
                         (modeKey) => (
@@ -583,7 +583,7 @@ export function AdminCurationPanel({
                   <div>
                     <label
                       htmlFor="bulk-default-note"
-                      className="block text-xs font-medium text-[#C9CFD9]"
+                      className="block text-xs font-medium text-[#C8C9C7]"
                     >
                       Nota pública por defecto (opcional)
                     </label>
@@ -594,7 +594,7 @@ export function AdminCurationPanel({
                       value={bulkDefaultNote}
                       onChange={(e) => setBulkDefaultNote(e.target.value)}
                       placeholder="Ej. Reportado en lista comunitaria Play Anywhere"
-                      className="mt-1.5 h-9 w-full rounded-lg border border-[#2B303B] bg-[#1A1D22] px-3 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                      className="mt-1.5 h-9 w-full rounded-lg border border-[#38424A] bg-[#242A2F] px-3 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -602,7 +602,7 @@ export function AdminCurationPanel({
                 <div className="mt-4">
                   <label
                     htmlFor="bulk-textarea"
-                    className="block text-xs font-medium text-[#C9CFD9]"
+                    className="block text-xs font-medium text-[#C8C9C7]"
                   >
                     Lista de juegos o IDs (uno por línea)
                   </label>
@@ -614,17 +614,17 @@ export function AdminCurationPanel({
                     placeholder={
                       '9NBLGGH5L9XT\nHollow Knight: Silksong, verificado, Confirmado en PC y Xbox\nEjemplo Sin Cross-Save, solo cross-buy, Progreso local en PC'
                     }
-                    className="mt-1.5 w-full rounded-xl border border-[#2B303B] bg-[#1A1D22] p-3 text-xs leading-relaxed text-[#F2F4F7] placeholder-[#6B7380] focus:border-[#78C894] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#38424A] bg-[#242A2F] p-3 text-xs leading-relaxed text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                   />
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#8C94A3]">
+                  <span className="text-[11px] text-[#9CA1A3]">
                     Siempre verás una vista previa de coincidencias antes de
                     guardar.
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#2B303B] bg-[#22262E] px-4 text-xs font-medium text-[#D1D5DB] transition-colors focus-within:ring-2 focus-within:ring-[#78C894] hover:bg-[#2B303B] hover:text-white">
+                    <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#38424A] bg-[#2E363C] px-4 text-xs font-medium text-[#D7D6D3] transition-colors focus-within:ring-2 focus-within:ring-[#E0A27A] hover:bg-[#38424A] hover:text-white">
                       <Upload className="h-3.5 w-3.5" />
                       <span>Elegir archivo</span>
                       <input
@@ -641,7 +641,7 @@ export function AdminCurationPanel({
                       type="button"
                       disabled={!bulkRawText.trim()}
                       onClick={() => analyzeBulk(bulkRawText)}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#107C10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-40"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#99592F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] disabled:opacity-40"
                     >
                       <Search className="h-3.5 w-3.5" />
                       <span>Previsualizar coincidencias</span>
@@ -653,14 +653,14 @@ export function AdminCurationPanel({
               {bulkPreview && (
                 <div className="space-y-4">
                   {/* Resumen de previsualización */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2B303B] bg-[#14171C] px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38424A] bg-[#1B1B1E] px-4 py-3">
                     <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
                       {bulkPreview.source === 'backup' && (
-                        <span className="font-semibold text-[#F2F4F7]">
+                        <span className="font-semibold text-[#F7F6F3]">
                           Respaldo detectado
                         </span>
                       )}
-                      <span className="text-[#78C894]">
+                      <span className="text-[#E0A27A]">
                         <strong>{bulkPreview.matched.length}</strong> coincidencias
                       </span>
                       <span className="text-[#DFB76A]">
@@ -676,7 +676,7 @@ export function AdminCurationPanel({
                       type="button"
                       disabled={totalPendingBulkOps === 0 || isApplyingBulk}
                       onClick={handleExecuteBulk}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#107C10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-40"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#99592F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] disabled:opacity-40"
                     >
                       {isApplyingBulk ? (
                         <>
@@ -700,9 +700,9 @@ export function AdminCurationPanel({
 
                   {/* Coincidencias exactas */}
                   {bulkPreview.matched.length > 0 && (
-                    <div className="rounded-xl border border-[#2B303B] bg-[#14171C]">
-                      <div className="flex items-center justify-between border-b border-[#2B303B] px-4 py-2.5">
-                        <h4 className="text-xs font-semibold text-[#F2F4F7]">
+                    <div className="rounded-xl border border-[#38424A] bg-[#1B1B1E]">
+                      <div className="flex items-center justify-between border-b border-[#38424A] px-4 py-2.5">
+                        <h4 className="text-xs font-semibold text-[#F7F6F3]">
                           Coincidencias listas para aplicar
                         </h4>
                         <div className="flex items-center gap-2 text-[11px]">
@@ -719,18 +719,18 @@ export function AdminCurationPanel({
                           >
                             Marcar todos
                           </button>
-                          <span className="text-[#4B5563]">·</span>
+                          <span className="text-[#60696E]">·</span>
                           <button
                             type="button"
                             onClick={() => setSelectedMatchLines(new Set())}
-                            className="text-[#A3AAB5] hover:underline"
+                            className="text-[#ACAFAF] hover:underline"
                           >
                             Desmarcar
                           </button>
                         </div>
                       </div>
 
-                      <div className="max-h-72 divide-y divide-[#2B303B]/70 overflow-y-auto">
+                      <div className="max-h-72 divide-y divide-[#38424A]/70 overflow-y-auto">
                         {bulkPreview.matched.map((m) => {
                           const isChecked = selectedMatchLines.has(m.lineNumber);
                           return (
@@ -738,19 +738,19 @@ export function AdminCurationPanel({
                               key={`${m.lineNumber}-${m.productId}`}
                               type="button"
                               onClick={() => toggleMatchSelection(m.lineNumber)}
-                              className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-[#1E222A]"
+                              className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-[#2A3136]"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
                                 {isChecked ? (
-                                  <CheckSquare className="h-4 w-4 shrink-0 text-[#78C894]" />
+                                  <CheckSquare className="h-4 w-4 shrink-0 text-[#E0A27A]" />
                                 ) : (
-                                  <Square className="h-4 w-4 shrink-0 text-[#6B7380]" />
+                                  <Square className="h-4 w-4 shrink-0 text-[#8F9598]" />
                                 )}
                                 <div className="min-w-0">
-                                  <p className="truncate font-medium text-[#F2F4F7]">
+                                  <p className="truncate font-medium text-[#F7F6F3]">
                                     {m.title}
                                   </p>
-                                  <p className="truncate text-[11px] text-[#8C94A3]">
+                                  <p className="truncate text-[11px] text-[#9CA1A3]">
                                     Línea {m.lineNumber} · {m.productId}
                                     {m.matchKind === 'partial_title' &&
                                       ' · Coincidencia aproximada'}
@@ -760,7 +760,7 @@ export function AdminCurationPanel({
                                   </p>
                                 </div>
                               </div>
-                              <span className="shrink-0 rounded bg-[#22262E] px-2 py-0.5 text-[11px] font-medium text-[#D1D5DB]">
+                              <span className="shrink-0 rounded bg-[#2E363C] px-2 py-0.5 text-[11px] font-medium text-[#D7D6D3]">
                                 {outcomeLabel(m.outcome)}
                               </span>
                             </button>
@@ -785,10 +785,10 @@ export function AdminCurationPanel({
                             className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0 text-xs">
-                              <p className="truncate font-medium text-[#F2F4F7]">
+                              <p className="truncate font-medium text-[#F7F6F3]">
                                 Línea {amb.lineNumber}: «{amb.rawInput}»
                               </p>
-                              <p className="text-[11px] text-[#A3AAB5]">
+                              <p className="text-[11px] text-[#ACAFAF]">
                                 Acción: {outcomeLabel(amb.outcome)}
                               </p>
                             </div>
@@ -800,7 +800,7 @@ export function AdminCurationPanel({
                                   [amb.lineNumber]: e.target.value,
                                 }))
                               }
-                              className="h-8 w-full rounded-lg border border-[#3D3424] bg-[#14171C] px-2.5 text-xs text-[#F2F4F7] sm:w-72"
+                              className="h-8 w-full rounded-lg border border-[#3D3424] bg-[#1B1B1E] px-2.5 text-xs text-[#F7F6F3] sm:w-72"
                             >
                               <option value="">Omitir esta línea</option>
                               {amb.candidates.map((cand) => {
@@ -829,7 +829,7 @@ export function AdminCurationPanel({
                           : 'No encontrados en tu catálogo actual'}{' '}
                         ({bulkPreview.unmatched.length})
                       </h4>
-                      <ul className="mt-2 max-h-36 space-y-1 overflow-y-auto text-[11px] text-[#C9CFD9]">
+                      <ul className="mt-2 max-h-36 space-y-1 overflow-y-auto text-[11px] text-[#C8C9C7]">
                         {bulkPreview.unmatched.map((u) => (
                           <li key={u.lineNumber} className="truncate">
                             Línea {u.lineNumber}:{' '}
@@ -844,12 +844,12 @@ export function AdminCurationPanel({
               )}
             </div>
           ) : paginatedRows.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#2B303B] bg-[#14171C] px-6 py-16 text-center">
-              <HelpCircle className="h-9 w-9 text-[#747C89]" />
-              <h3 className="mt-3 font-display text-base font-bold text-[#F2F4F7]">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-[#38424A] bg-[#1B1B1E] px-6 py-16 text-center">
+              <HelpCircle className="h-9 w-9 text-[#8F9598]" />
+              <h3 className="mt-3 font-display text-base font-bold text-[#F7F6F3]">
                 No hay juegos en esta vista
               </h3>
-              <p className="mt-1 max-w-md text-xs text-[#A3AAB5]">
+              <p className="mt-1 max-w-md text-xs text-[#ACAFAF]">
                 {searchQuery
                   ? 'Prueba con otro título, estudio o Product ID.'
                   : activeTab === 'excluded'
@@ -869,12 +869,12 @@ export function AdminCurationPanel({
                 return (
                   <div
                     key={deal.listingId}
-                    className="rounded-xl border border-[#2B303B] bg-[#14171C] transition-colors hover:border-[#3A404E]"
+                    className="rounded-xl border border-[#38424A] bg-[#1B1B1E] transition-colors hover:border-[#56626A]"
                   >
                     <div className="flex flex-col gap-3 p-3 lg:flex-row lg:items-center lg:justify-between">
                       {/* Info del juego */}
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-[#1A1D22]">
+                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-[#242A2F]">
                           <GameCover
                             src={deal.coverUrl}
                             title={deal.title}
@@ -885,24 +885,24 @@ export function AdminCurationPanel({
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate text-sm font-semibold text-[#F2F4F7]">
+                            <p className="truncate text-sm font-semibold text-[#F7F6F3]">
                               {deal.title}
                             </p>
                             <CurationBadge curation={cur} size="sm" />
                           </div>
 
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#8C94A3]">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#9CA1A3]">
                             <span className="truncate">{deal.publisher}</span>
                             <span aria-hidden="true">·</span>
                             <button
                               type="button"
                               onClick={() => void handleCopyId(deal.storeProductId)}
-                              className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[10px] text-[#9AA2B0] hover:bg-[#22262E] hover:text-white"
+                              className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[10px] text-[#A5A9AA] hover:bg-[#2E363C] hover:text-white"
                               title="Copiar Xbox Product ID"
                             >
                               <span>{deal.storeProductId}</span>
                               {copiedId === deal.storeProductId ? (
-                                <Check className="h-2.5 w-2.5 text-[#78C894]" />
+                                <Check className="h-2.5 w-2.5 text-[#E0A27A]" />
                               ) : (
                                 <Copy className="h-2.5 w-2.5" />
                               )}
@@ -910,7 +910,7 @@ export function AdminCurationPanel({
                             {cur?.note && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="truncate text-[#C9CFD9]">
+                                <span className="truncate text-[#C8C9C7]">
                                   Nota: {cur.note}
                                 </span>
                               </>
@@ -927,8 +927,8 @@ export function AdminCurationPanel({
                           onClick={() => void handleQuickPreset(deal, 'verified')}
                           className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors disabled:opacity-50 ${
                             cur?.status === 'verified'
-                              ? 'bg-[#1D2C24] text-[#78C894]'
-                              : 'bg-[#22262E] text-[#D1D5DB] hover:bg-[#1D2C24] hover:text-[#78C894]'
+                              ? 'bg-[#1E3027] text-[#86CFA0]'
+                              : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#1E3027] hover:text-[#86CFA0]'
                           }`}
                           title="Cross-Buy + Cross-Save + Logros compartidos"
                         >
@@ -947,7 +947,7 @@ export function AdminCurationPanel({
                             cur.crossBuy &&
                             !cur.crossSave
                               ? 'bg-[#2D271C] text-[#DFB76A]'
-                              : 'bg-[#22262E] text-[#D1D5DB] hover:bg-[#2D271C] hover:text-[#DFB76A]'
+                              : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#2D271C] hover:text-[#DFB76A]'
                           }`}
                         >
                           <span>Solo Cross-Buy</span>
@@ -963,8 +963,8 @@ export function AdminCurationPanel({
                             cur?.status === 'partial' &&
                             !cur.crossBuy &&
                             cur.crossSave
-                              ? 'bg-[#1E2733] text-[#8DB4E2]'
-                              : 'bg-[#22262E] text-[#D1D5DB] hover:bg-[#1E2733] hover:text-[#8DB4E2]'
+                              ? 'bg-[#2A3A4A] text-[#8DB4E2]'
+                              : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#2A3A4A] hover:text-[#8DB4E2]'
                           }`}
                         >
                           <span>Solo Cross-Save</span>
@@ -985,7 +985,7 @@ export function AdminCurationPanel({
                             cur.crossSave &&
                             !cur.sharedAchievements
                               ? 'bg-[#2E2023] text-[#DF8E92]'
-                              : 'bg-[#22262E] text-[#D1D5DB] hover:bg-[#2E2023] hover:text-[#DF8E92]'
+                              : 'bg-[#2E363C] text-[#D7D6D3] hover:bg-[#2E2023] hover:text-[#DF8E92]'
                           }`}
                         >
                           <span>Sin logros</span>
@@ -998,7 +998,7 @@ export function AdminCurationPanel({
                             onClick={() =>
                               void resetCuration(deal.storeProductId, deal.title)
                             }
-                            className="inline-flex h-7 items-center gap-1 rounded-md bg-[#1D2C24] px-2 text-[11px] font-semibold text-[#78C894] transition-colors hover:bg-[#24392E] disabled:opacity-50"
+                            className="inline-flex h-7 items-center gap-1 rounded-md bg-[#46372F] px-2 text-[11px] font-semibold text-[#E0A27A] transition-colors hover:bg-[#54433A] disabled:opacity-50"
                           >
                             <RotateCcw className="h-3 w-3" />
                             <span>Restaurar</span>
@@ -1025,8 +1025,8 @@ export function AdminCurationPanel({
                           aria-expanded={isEditing}
                           className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors ${
                             isEditing
-                              ? 'bg-[#2B303B] text-white'
-                              : 'bg-[#22262E] text-[#A3AAB5] hover:bg-[#2B303B] hover:text-white'
+                              ? 'bg-[#38424A] text-white'
+                              : 'bg-[#2E363C] text-[#ACAFAF] hover:bg-[#38424A] hover:text-white'
                           }`}
                           title="Editar detalles y nota"
                         >
@@ -1042,7 +1042,7 @@ export function AdminCurationPanel({
 
                     {/* Editor expandible en línea */}
                     {isEditing && (
-                      <div className="border-t border-[#2B303B] bg-[#1A1D22] p-3.5">
+                      <div className="border-t border-[#38424A] bg-[#242A2F] p-3.5">
                         <div className="flex flex-wrap items-center gap-2">
                           {[
                             {
@@ -1073,8 +1073,8 @@ export function AdminCurationPanel({
                               onClick={flag.toggle}
                               className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors disabled:opacity-40 ${
                                 flag.checked
-                                  ? 'bg-[#1D2C24] text-[#78C894]'
-                                  : 'bg-[#22262E] text-[#A3AAB5] hover:text-white'
+                                  ? 'bg-[#46372F] text-[#E0A27A]'
+                                  : 'bg-[#2E363C] text-[#ACAFAF] hover:text-white'
                               }`}
                             >
                               {flag.checked ? (
@@ -1086,11 +1086,11 @@ export function AdminCurationPanel({
                             </button>
                           ))}
 
-                          <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#A3AAB5]">
+                          <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#ACAFAF]">
                             <AlertTriangle className="h-3 w-3 text-[#7EAAD8]" />
                             <span>
                               Estado resultante:{' '}
-                              <strong className="text-[#F2F4F7]">
+                              <strong className="text-[#F7F6F3]">
                                 {draftDerivedStatus === 'verified'
                                   ? 'Verificado completo'
                                   : draftDerivedStatus === 'excluded'
@@ -1108,7 +1108,7 @@ export function AdminCurationPanel({
                             value={draftNote}
                             onChange={(e) => setDraftNote(e.target.value)}
                             placeholder="Nota pública breve (opcional, máx. 240 caracteres)..."
-                            className="h-8 min-w-0 flex-1 rounded-lg border border-[#2B303B] bg-[#14171C] px-3 text-xs text-[#F2F4F7] placeholder-[#747C89] focus:border-[#78C894] focus:outline-none"
+                            className="h-8 min-w-0 flex-1 rounded-lg border border-[#38424A] bg-[#1B1B1E] px-3 text-xs text-[#F7F6F3] placeholder-[#8F9598] focus:border-[#E0A27A] focus:outline-none"
                           />
                           <div className="flex items-center gap-1.5">
                             {cur && (
@@ -1122,7 +1122,7 @@ export function AdminCurationPanel({
                                   );
                                   if (ok) setEditingProductId(null);
                                 }}
-                                className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#22262E] px-2.5 text-xs font-medium text-[#A3AAB5] hover:bg-[#2B303B] hover:text-white"
+                                className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2E363C] px-2.5 text-xs font-medium text-[#ACAFAF] hover:bg-[#38424A] hover:text-white"
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 <span>Sin comprobar</span>
@@ -1132,7 +1132,7 @@ export function AdminCurationPanel({
                               type="button"
                               disabled={isPending}
                               onClick={() => void handleSaveInline(deal)}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#107C10] px-3 text-xs font-semibold text-white hover:bg-[#158A15] disabled:opacity-50"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#99592F] px-3 text-xs font-semibold text-white hover:bg-[#A9653A] disabled:opacity-50"
                             >
                               <Check className="h-3.5 w-3.5" />
                               <span>Guardar</span>
@@ -1150,7 +1150,7 @@ export function AdminCurationPanel({
 
         {/* Paginación del panel */}
         {activeTab !== 'bulk' && filteredRows.length > ROWS_PER_PAGE && (
-          <div className="flex items-center justify-between border-t border-[#2B303B] bg-[#14171C] px-5 py-3 text-xs text-[#A3AAB5] tabular-nums">
+          <div className="flex items-center justify-between border-t border-[#38424A] bg-[#1B1B1E] px-5 py-3 text-xs text-[#ACAFAF] tabular-nums">
             <span>
               Mostrando {(safePage - 1) * ROWS_PER_PAGE + 1}–
               {Math.min(safePage * ROWS_PER_PAGE, filteredRows.length)} de{' '}
@@ -1162,7 +1162,7 @@ export function AdminCurationPanel({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#2B303B] bg-[#22262E] px-2.5 text-xs text-[#F2F4F7] hover:bg-[#2B303B] disabled:opacity-40"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#38424A] bg-[#2E363C] px-2.5 text-xs text-[#F7F6F3] hover:bg-[#38424A] disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Anterior</span>
@@ -1174,7 +1174,7 @@ export function AdminCurationPanel({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#2B303B] bg-[#22262E] px-2.5 text-xs text-[#F2F4F7] hover:bg-[#2B303B] disabled:opacity-40"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#38424A] bg-[#2E363C] px-2.5 text-xs text-[#F7F6F3] hover:bg-[#38424A] disabled:opacity-40"
               >
                 <span>Siguiente</span>
                 <ChevronRight className="h-3.5 w-3.5" />

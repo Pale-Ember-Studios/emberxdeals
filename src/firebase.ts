@@ -108,11 +108,11 @@ if (missingFirebaseVars.length === 0) {
       error instanceof Error
         ? error.message
         : 'Error al inicializar Firebase.';
-    console.error('[XPlay Anywhere Deals] Error inicializando Firebase:', error);
+    console.error('[EmberXDeals] Error inicializando Firebase:', error);
   }
 } else {
   initError = `Faltan variables de entorno de Firebase: ${missingFirebaseVars.join(', ')}`;
-  console.warn('[XPlay Anywhere Deals]', initError);
+  console.warn('[EmberXDeals]', initError);
 }
 
 export const firebaseApp: FirebaseApp | null = resolvedApp;

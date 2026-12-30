@@ -55,33 +55,33 @@ function CustomTooltip({
       : 0;
 
   return (
-    <div className="rounded-lg border border-[#2B303B] bg-[#14171C]/95 px-3.5 py-2.5 text-xs shadow-lg">
-      <p className="font-medium text-[#D1D5DB]">
+    <div className="rounded-lg border border-[#38424A] bg-[#1B1B1E]/95 px-3.5 py-2.5 text-xs shadow-lg">
+      <p className="font-medium text-[#D7D6D3]">
         {formatSpanishDate(point.isoDate)}
       </p>
       <div className="mt-2 space-y-1 tabular-nums">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#A3AAB5]">Precio público:</span>
-          <span className="font-semibold text-[#78C894]">
+          <span className="text-[#ACAFAF]">Precio público:</span>
+          <span className="font-semibold text-[#F7F6F3]">
             {formatMxn(point.salePrice)}
           </span>
         </div>
         {point.gamePassPrice !== null && (
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[#A3AAB5]">Con Game Pass:</span>
+            <span className="text-[#ACAFAF]">Con Game Pass:</span>
             <span className="font-semibold text-[#7EAAD8]">
               {formatMxn(point.gamePassPrice)}
             </span>
           </div>
         )}
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#A3AAB5]">Precio base:</span>
-          <span className="text-[#D1D5DB]">{formatMxn(point.basePrice)}</span>
+          <span className="text-[#ACAFAF]">Precio base:</span>
+          <span className="text-[#D7D6D3]">{formatMxn(point.basePrice)}</span>
         </div>
         {publicDiscount > 0 && (
-          <div className="flex items-center justify-between gap-4 border-t border-[#2B303B] pt-1">
-            <span className="text-[#A3AAB5]">Descuento público:</span>
-            <span className="font-semibold text-[#78C894]">
+          <div className="flex items-center justify-between gap-4 border-t border-[#38424A] pt-1">
+            <span className="text-[#ACAFAF]">Descuento público:</span>
+            <span className="font-semibold text-[#F7F6F3]">
               -{publicDiscount}%
             </span>
           </div>
@@ -177,22 +177,22 @@ export function PriceHistoryChart({
             margin={{ top: 14, right: 16, left: 4, bottom: 8 }}
           >
             <CartesianGrid
-              stroke="#2B303B"
+              stroke="#38424A"
               strokeDasharray="3 3"
               vertical={false}
             />
             <XAxis
               dataKey="label"
-              stroke="#747C89"
-              tick={{ fill: '#A3AAB5', fontSize: 11 }}
+              stroke="#8F9598"
+              tick={{ fill: '#ACAFAF', fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: '#2B303B' }}
+              axisLine={{ stroke: '#38424A' }}
               minTickGap={24}
             />
             <YAxis
               domain={[0, yMax]}
-              stroke="#747C89"
-              tick={{ fill: '#A3AAB5', fontSize: 11 }}
+              stroke="#8F9598"
+              tick={{ fill: '#ACAFAF', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               width={64}
@@ -200,20 +200,20 @@ export function PriceHistoryChart({
             />
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ stroke: '#4A5262', strokeWidth: 1 }}
+              cursor={{ stroke: '#60696E', strokeWidth: 1 }}
             />
 
             {/* Línea de referencia del mínimo histórico público */}
             {lowestPrice > 0 && (
               <ReferenceLine
                 y={lowestPrice}
-                stroke="#DFB76A"
+                stroke="#E0A27A"
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
                 label={{
                   value: `Mín. público ${formatMxnCompact(lowestPrice)}`,
                   position: 'insideTopRight',
-                  fill: '#DFB76A',
+                  fill: '#E0A27A',
                   fontSize: 11,
                 }}
               />
@@ -242,11 +242,11 @@ export function PriceHistoryChart({
               type="stepAfter"
               dataKey="basePrice"
               name="Precio base"
-              stroke="#747C89"
+              stroke="#8F9598"
               strokeWidth={1.5}
               strokeDasharray="5 5"
               dot={false}
-              activeDot={{ r: 3, fill: '#A3AAB5', stroke: '#121417' }}
+              activeDot={{ r: 3, fill: '#ACAFAF', stroke: '#161517' }}
               isAnimationActive={false}
             />
 
@@ -255,13 +255,13 @@ export function PriceHistoryChart({
               type="stepAfter"
               dataKey="salePrice"
               name="Precio público"
-              stroke="#58B979"
+              stroke="#F7F6F3"
               strokeWidth={2.5}
               dot={false}
               activeDot={{
                 r: 5,
-                fill: '#58B979',
-                stroke: '#121417',
+                fill: '#F7F6F3',
+                stroke: '#161517',
                 strokeWidth: 2,
               }}
               isAnimationActive={false}
@@ -276,11 +276,11 @@ export function PriceHistoryChart({
                 stroke="#7EAAD8"
                 strokeWidth={2}
                 connectNulls={false}
-                dot={{ r: 3, fill: '#7EAAD8', stroke: '#121417' }}
+                dot={{ r: 3, fill: '#7EAAD8', stroke: '#161517' }}
                 activeDot={{
                   r: 5,
                   fill: '#7EAAD8',
-                  stroke: '#121417',
+                  stroke: '#161517',
                   strokeWidth: 2,
                 }}
                 isAnimationActive={false}
@@ -291,10 +291,10 @@ export function PriceHistoryChart({
       </div>
 
       {/* Leyenda limpia en español */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#A3AAB5]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#ACAFAF]">
         <span className="inline-flex items-center gap-2">
           <span
-            className="inline-block h-0.5 w-4 bg-[#58B979]"
+            className="inline-block h-0.5 w-4 bg-[#F7F6F3]"
             aria-hidden="true"
           />
           <span>Precio público</span>
@@ -310,14 +310,14 @@ export function PriceHistoryChart({
         )}
         <span className="inline-flex items-center gap-2">
           <span
-            className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#747C89]"
+            className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#8F9598]"
             aria-hidden="true"
           />
           <span>Precio base</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
-            className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#DFB76A]"
+            className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#E0A27A]"
             aria-hidden="true"
           />
           <span>Mínimo público</span>

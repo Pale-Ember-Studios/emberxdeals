@@ -106,7 +106,7 @@ export function CurationProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setPublicCopyError(null);
       } catch (error) {
         console.error(
-          '[XPlay Anywhere Deals] No se pudo publicar la curación:',
+          '[EmberXDeals] No se pudo publicar la curación:',
           error
         );
         if (cancelled) return;

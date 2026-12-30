@@ -8,6 +8,7 @@ import {
   SearchX,
   X,
 } from 'lucide-react';
+import { PaleEmberMark } from './components/BrandMarks';
 import { CatalogToolbar } from './components/CatalogToolbar';
 import { FilterSidebar, type CatalogCounts } from './components/FilterSidebar';
 import { GameCard } from './components/GameCard';
@@ -73,8 +74,8 @@ function getEffectiveSortPrice(deal: GameDeal): number {
 
 function CatalogSkeleton({ isSidebarOpen }: { isSidebarOpen: boolean }) {
   const gridClasses = isSidebarOpen
-    ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
-    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+    ? 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+    : 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
   return (
     <div
@@ -84,15 +85,15 @@ function CatalogSkeleton({ isSidebarOpen }: { isSidebarOpen: boolean }) {
       {Array.from({ length: 10 }).map((_, idx) => (
         <div
           key={idx}
-          className="overflow-hidden rounded-xl border border-[#2B303B] bg-[#1A1D22]"
+          className="overflow-hidden rounded-xl bg-[#2A3138] shadow-card"
         >
-          <div className="aspect-[16/10] w-full animate-pulse bg-[#22262E] sm:aspect-[4/3]" />
+          <div className="aspect-[16/10] w-full animate-pulse bg-[#2E363C] sm:aspect-[4/3]" />
           <div className="space-y-2 p-2 sm:space-y-3 sm:p-3.5">
-            <div className="h-3.5 w-3/4 animate-pulse rounded bg-[#2B303B] sm:h-4" />
-            <div className="h-2.5 w-1/2 animate-pulse rounded bg-[#2B303B]/70 sm:h-3" />
-            <div className="flex items-center justify-between border-t border-[#2B303B] pt-2.5 sm:pt-4">
-              <div className="h-4 w-16 animate-pulse rounded bg-[#2B303B] sm:h-5 sm:w-24" />
-              <div className="h-2.5 w-10 animate-pulse rounded bg-[#2B303B]/70 sm:h-3 sm:w-16" />
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-[#38424A] sm:h-4" />
+            <div className="h-2.5 w-1/2 animate-pulse rounded bg-[#38424A]/70 sm:h-3" />
+            <div className="flex items-center justify-between border-t border-[#38424A] pt-2.5 sm:pt-4">
+              <div className="h-4 w-16 animate-pulse rounded bg-[#38424A] sm:h-5 sm:w-24" />
+              <div className="h-2.5 w-10 animate-pulse rounded bg-[#38424A]/70 sm:h-3 sm:w-16" />
             </div>
           </div>
         </div>
@@ -158,7 +159,7 @@ export default function App() {
         if (isMounted) setDeals(loadedDeals);
       })
       .catch((err) => {
-        console.error('[XDeals MX] No se pudo cargar el catálogo:', err);
+        console.error('[EmberXDeals] No se pudo cargar el catálogo:', err);
         if (isMounted) setLoadFailed(true);
       })
       .finally(() => {
@@ -554,8 +555,8 @@ export default function App() {
   };
 
   const catalogGridClasses = isDesktopSidebarOpen
-    ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
-    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+    ? 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+    : 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
   const activeUserNotice =
     authError || listsError || (isAdmin ? curationsError : null);
@@ -563,7 +564,7 @@ export default function App() {
     Boolean(selectedList) && (counts.listCounts[selectedList!.id] ?? 0) === 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#121417] text-[#F2F4F7]">
+    <div className="flex min-h-screen flex-col bg-[#161517] text-[#F7F6F3]">
       <Header
         searchQuery={filters.searchQuery}
         onSearchChange={(value) => updateFilter('searchQuery', value)}
@@ -580,7 +581,7 @@ export default function App() {
       />
 
       {activeUserNotice && (
-        <div className="border-b border-[#2B303B] bg-[#2E2023]">
+        <div className="border-b border-[#38424A] bg-[#2E2023]">
           <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-3 px-4 py-2 text-xs text-[#DF8E92] sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -638,13 +639,13 @@ export default function App() {
         {/* Contenido principal fluido */}
         <main id="catalogo" className="min-w-0 flex-1">
           {selectedList && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2B303B] bg-[#1A1D22] px-4 py-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#2A3138] shadow-card px-4 py-3">
               <div className="min-w-0">
-                <h1 className="truncate font-display text-base font-bold text-[#F2F4F7]">
+                <h1 className="truncate font-display text-base font-bold text-[#F7F6F3]">
                   {selectedList.name}
                 </h1>
                 {selectedList.description && (
-                  <p className="mt-0.5 text-xs text-[#A3AAB5]">
+                  <p className="mt-0.5 text-xs text-[#ACAFAF]">
                     {selectedList.description}
                   </p>
                 )}
@@ -652,7 +653,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openEditListModal(selectedList)}
-                className="h-8 shrink-0 rounded-lg border border-[#2B303B] bg-[#22262E] px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-[#2B303B] hover:text-white"
+                className="h-8 shrink-0 rounded-lg border border-[#38424A] bg-[#2E363C] px-3 text-xs font-medium text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white"
               >
                 Editar lista
               </button>
@@ -674,47 +675,47 @@ export default function App() {
           ) : loadFailed ? (
             <div
               role="alert"
-              className="flex flex-col items-center justify-center rounded-xl border border-[#2B303B] bg-[#1A1D22] px-6 py-16 text-center"
+              className="flex flex-col items-center justify-center rounded-xl bg-[#2A3138] shadow-card px-6 py-16 text-center"
             >
               <CloudOff
-                className="h-10 w-10 text-[#747C89]"
+                className="h-10 w-10 text-[#8F9598]"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 font-display text-lg font-bold text-[#F2F4F7]">
+              <h2 className="mt-4 font-display text-lg font-bold text-[#F7F6F3]">
                 No pudimos cargar los precios
               </h2>
-              <p className="mt-1.5 max-w-md text-sm text-[#A3AAB5]">
+              <p className="mt-1.5 max-w-md text-sm text-[#ACAFAF]">
                 El catálogo no responde en este momento. Intenta de nuevo en
                 unos minutos.
               </p>
               <button
                 type="button"
                 onClick={() => setLoadAttempt((attempt) => attempt + 1)}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#107C10] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#99592F] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reintentar</span>
               </button>
             </div>
           ) : filteredDeals.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#2B303B] bg-[#1A1D22] px-6 py-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl bg-[#2A3138] shadow-card px-6 py-16 text-center">
               {isSelectedListEmpty ? (
                 <>
                   <Bookmark
-                    className="h-10 w-10 text-[#747C89]"
+                    className="h-10 w-10 text-[#8F9598]"
                     aria-hidden="true"
                   />
-                  <h2 className="mt-4 font-display text-lg font-bold text-[#F2F4F7]">
+                  <h2 className="mt-4 font-display text-lg font-bold text-[#F7F6F3]">
                     «{selectedList?.name}» aún no tiene juegos
                   </h2>
-                  <p className="mt-1.5 max-w-md text-sm text-[#A3AAB5]">
+                  <p className="mt-1.5 max-w-md text-sm text-[#ACAFAF]">
                     Usa los botones rápidos en la base de cualquier tarjeta o
                     abre un juego para guardarlo aquí.
                   </p>
                   <button
                     type="button"
                     onClick={() => updateFilter('selectedListId', null)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#107C10] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#99592F] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
                   >
                     <span>Explorar todo el catálogo</span>
                   </button>
@@ -722,13 +723,13 @@ export default function App() {
               ) : (
                 <>
                   <SearchX
-                    className="h-10 w-10 text-[#747C89]"
+                    className="h-10 w-10 text-[#8F9598]"
                     aria-hidden="true"
                   />
-                  <h2 className="mt-4 font-display text-lg font-bold text-[#F2F4F7]">
+                  <h2 className="mt-4 font-display text-lg font-bold text-[#F7F6F3]">
                     No encontramos juegos con esos filtros
                   </h2>
-                  <p className="mt-1.5 max-w-md text-sm text-[#A3AAB5]">
+                  <p className="mt-1.5 max-w-md text-sm text-[#ACAFAF]">
                     Prueba quitar alguno de los filtros activos o ajustar el
                     precio máximo para explorar todo el catálogo de Xbox Play
                     Anywhere México.
@@ -736,7 +737,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#107C10] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#99592F] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Limpiar filtros</span>
@@ -768,15 +769,23 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="border-t border-[#2B303B] bg-[#121417]">
-        <div className="mx-auto flex max-w-[1920px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-[#747C89] sm:flex-row sm:px-6 lg:px-8">
-          <p>
-            XPlay Anywhere Deals — Ofertas y precios históricos en MXN para Xbox
-            Play Anywhere.
+      <footer className="border-t border-[#38424A] bg-[#161517]">
+        <div className="mx-auto flex max-w-[1920px] flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-[#8F9598] sm:flex-row sm:px-6 lg:px-8">
+          <a
+            href="https://paleemberstudios.com"
+            className="flex items-center gap-2 rounded-md text-[#D7D6D3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+          >
+            <PaleEmberMark className="h-7 w-7 shrink-0" />
+            <span>
+              Un proyecto de{' '}
+              <span className="font-semibold text-[#F7F6F3]">
+                Pale Ember Studios
+              </span>
+            </span>
+          </a>
+          <p className="text-center sm:text-right">
             {lastSyncedAt &&
-              ` Precios actualizados ${formatTimeAgo(lastSyncedAt)}.`}
-          </p>
-          <p>
+              `Precios actualizados ${formatTimeAgo(lastSyncedAt)}. `}
             No afiliado a Microsoft ni Xbox. Los precios finales se confirman en
             Xbox Store.
           </p>
@@ -812,7 +821,7 @@ export default function App() {
             adminPanelOpen && (
               <div
                 role="alert"
-                className="fixed bottom-5 left-5 z-50 rounded-xl border border-[#2B303B] bg-[#2E2023] px-3.5 py-2.5 text-xs font-medium text-[#DF8E92] shadow-2xl"
+                className="fixed bottom-5 left-5 z-50 rounded-xl border border-[#38424A] bg-[#2E2023] px-3.5 py-2.5 text-xs font-medium text-[#DF8E92] shadow-2xl"
               >
                 No se pudo abrir el panel de curación. Recarga la página.
               </div>
@@ -831,10 +840,10 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-[#2B303B] bg-[#1A1D22] px-3.5 py-2.5 text-xs font-medium text-[#F2F4F7] shadow-2xl"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-[#38424A] bg-[#242A2F] px-3.5 py-2.5 text-xs font-medium text-[#F7F6F3] shadow-2xl"
         >
           <CheckCircle2
-            className="h-4 w-4 shrink-0 text-[#78C894]"
+            className="h-4 w-4 shrink-0 text-[#E0A27A]"
             aria-hidden="true"
           />
           <span>{toastMessage}</span>
@@ -842,7 +851,7 @@ export default function App() {
             type="button"
             onClick={dismissToast}
             aria-label="Cerrar notificación"
-            className="ml-1 rounded p-0.5 text-[#8C94A3] hover:text-white"
+            className="ml-1 rounded p-0.5 text-[#9CA1A3] hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>

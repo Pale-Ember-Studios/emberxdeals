@@ -119,12 +119,12 @@ export function ListEditorModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#2B303B] bg-[#1A1D22] shadow-2xl outline-none"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-[#38424A] bg-[#242A2F] shadow-2xl outline-none"
       >
-        <div className="flex items-center justify-between border-b border-[#2B303B] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#38424A] px-5 py-4">
           <h2
             id="list-editor-title"
-            className="font-display text-base font-bold text-[#F2F4F7]"
+            className="font-display text-base font-bold text-[#F7F6F3]"
           >
             {editingList ? 'Editar lista' : 'Nueva lista'}
           </h2>
@@ -132,7 +132,7 @@ export function ListEditorModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2B303B] bg-[#22262E] text-[#A3AAB5] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38424A] bg-[#2E363C] text-[#ACAFAF] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -143,11 +143,11 @@ export function ListEditorModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="list-name-input"
-                className="text-xs font-semibold text-[#D1D5DB]"
+                className="text-xs font-semibold text-[#D7D6D3]"
               >
                 Nombre de la lista
               </label>
-              <span className="text-[11px] text-[#747C89] tabular-nums">
+              <span className="text-[11px] text-[#8F9598] tabular-nums">
                 {name.length}/{LIST_NAME_MAX}
               </span>
             </div>
@@ -162,7 +162,7 @@ export function ListEditorModal({
                 if (error) setError(null);
               }}
               placeholder="Ej. Saga Metro, Resident Evil, Pendientes..."
-              className="mt-1.5 h-10 w-full rounded-lg border border-[#2B303B] bg-[#14171C] px-3 text-sm text-[#F2F4F7] placeholder-[#747C89] transition-colors focus:border-[#78C894] focus:outline-none focus:ring-1 focus:ring-[#78C894]"
+              className="mt-1.5 h-10 w-full rounded-lg border border-[#38424A] bg-[#1B1B1E] px-3 text-sm text-[#F7F6F3] placeholder-[#8F9598] transition-colors focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A]"
             />
           </div>
 
@@ -170,12 +170,12 @@ export function ListEditorModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="list-desc-input"
-                className="text-xs font-semibold text-[#D1D5DB]"
+                className="text-xs font-semibold text-[#D7D6D3]"
               >
                 Descripción{' '}
-                <span className="font-normal text-[#747C89]">(opcional)</span>
+                <span className="font-normal text-[#8F9598]">(opcional)</span>
               </label>
-              <span className="text-[11px] text-[#747C89] tabular-nums">
+              <span className="text-[11px] text-[#8F9598] tabular-nums">
                 {description.length}/{LIST_DESC_MAX}
               </span>
             </div>
@@ -186,12 +186,12 @@ export function ListEditorModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Nota breve para identificar esta colección..."
-              className="mt-1.5 w-full resize-none rounded-lg border border-[#2B303B] bg-[#14171C] px-3 py-2 text-sm text-[#F2F4F7] placeholder-[#747C89] transition-colors focus:border-[#78C894] focus:outline-none focus:ring-1 focus:ring-[#78C894]"
+              className="mt-1.5 w-full resize-none rounded-lg border border-[#38424A] bg-[#1B1B1E] px-3 py-2 text-sm text-[#F7F6F3] placeholder-[#8F9598] transition-colors focus:border-[#E0A27A] focus:outline-none focus:ring-1 focus:ring-[#E0A27A]"
             />
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-[#D1D5DB]">
+            <span className="block text-xs font-semibold text-[#D7D6D3]">
               Color identificador
             </span>
             <div className="mt-2 flex items-center gap-2.5">
@@ -205,13 +205,13 @@ export function ListEditorModal({
                     onClick={() => setAccent(item)}
                     aria-label={`Color ${meta.label}`}
                     aria-pressed={selected}
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894] ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A] ${
                       meta.swatchClass
-                    } ${selected ? 'scale-105 ring-2 ring-[#F2F4F7] ring-offset-2 ring-offset-[#1A1D22]' : 'opacity-75 hover:opacity-100'}`}
+                    } ${selected ? 'scale-105 ring-2 ring-[#F7F6F3] ring-offset-2 ring-offset-[#242A2F]' : 'opacity-75 hover:opacity-100'}`}
                   >
                     {selected && (
                       <Check
-                        className="h-4 w-4 text-[#121417]"
+                        className="h-4 w-4 text-[#161517]"
                         strokeWidth={2.8}
                         aria-hidden="true"
                       />
@@ -222,15 +222,15 @@ export function ListEditorModal({
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#2B303B] bg-[#14171C] p-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#38424A] bg-[#1B1B1E] p-3">
             <input
               type="checkbox"
               checked={isOwnedCollection}
               onChange={(e) => setIsOwnedCollection(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-[#3A404E] bg-[#22262E] accent-[#107C10]"
+              className="mt-0.5 h-4 w-4 rounded border-[#56626A] bg-[#2E363C] accent-[#99592F]"
             />
-            <span className="text-xs leading-relaxed text-[#C9CFD9]">
-              <span className="block font-semibold text-[#F2F4F7]">
+            <span className="text-xs leading-relaxed text-[#C8C9C7]">
+              <span className="block font-semibold text-[#F7F6F3]">
                 Marcar como biblioteca de juegos comprados
               </span>
               Los títulos en esta lista se ocultarán al activar el filtro
@@ -244,7 +244,7 @@ export function ListEditorModal({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2B303B] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#38424A] pt-4">
             {editingList && onDelete ? (
               confirmingDelete ? (
                 <div className="flex items-center gap-2">
@@ -260,7 +260,7 @@ export function ListEditorModal({
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(false)}
-                    className="h-9 rounded-lg px-2.5 text-xs font-medium text-[#A3AAB5] hover:text-white"
+                    className="h-9 rounded-lg px-2.5 text-xs font-medium text-[#ACAFAF] hover:text-white"
                   >
                     Cancelar
                   </button>
@@ -283,14 +283,14 @@ export function ListEditorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 rounded-lg border border-[#2B303B] bg-[#22262E] px-3.5 text-xs font-semibold text-[#D1D5DB] transition-colors hover:bg-[#2B303B] hover:text-white"
+                className="h-9 rounded-lg border border-[#38424A] bg-[#2E363C] px-3.5 text-xs font-semibold text-[#D7D6D3] transition-colors hover:bg-[#38424A] hover:text-white"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-9 rounded-lg bg-[#107C10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+                className="h-9 rounded-lg bg-[#99592F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#A9653A] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
               >
                 {isSubmitting
                   ? 'Guardando…'

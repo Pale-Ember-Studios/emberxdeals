@@ -12,10 +12,10 @@ interface GameCoverProps {
 }
 
 const FALLBACK_GRADIENTS = [
-  'from-[#1E2A23] via-[#1A1D22] to-[#121417]',
-  'from-[#1E2530] via-[#1A1D22] to-[#121417]',
-  'from-[#25212C] via-[#1A1D22] to-[#121417]',
-  'from-[#2A241C] via-[#1A1D22] to-[#121417]',
+  'from-[#46372F] via-[#242A2F] to-[#161517]',
+  'from-[#2A3A4A] via-[#242A2F] to-[#161517]',
+  'from-[#25212C] via-[#242A2F] to-[#161517]',
+  'from-[#2A241C] via-[#242A2F] to-[#161517]',
 ];
 
 function pickGradient(title: string): string {
@@ -51,18 +51,18 @@ export function GameCover({
           className="pointer-events-none absolute inset-0 opacity-12"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 1px 1px, #9AA2B0 1px, transparent 0)',
+              'radial-gradient(circle at 1px 1px, #A5A9AA 1px, transparent 0)',
             backgroundSize: '20px 20px',
           }}
         />
         <Gamepad2
-          className="relative mb-2.5 h-8 w-8 text-[#78C894]/70"
+          className="relative mb-2.5 h-8 w-8 text-[#E0A27A]/70"
           aria-hidden="true"
         />
-        <p className="relative line-clamp-2 font-display text-sm font-bold text-[#F2F4F7]">
+        <p className="relative line-clamp-2 font-display text-sm font-bold text-[#F7F6F3]">
           {title}
         </p>
-        <p className="relative mt-1 max-w-full truncate text-[11px] text-[#A3AAB5]">
+        <p className="relative mt-1 max-w-full truncate text-[11px] text-[#ACAFAF]">
           {publisher}
         </p>
       </div>
