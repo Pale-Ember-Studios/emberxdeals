@@ -4,9 +4,6 @@ export type ListAccent = 'green' | 'blue' | 'amber' | 'rose' | 'slate';
 
 export interface UserProfile {
   uid: string;
-  displayName: string;
-  email: string;
-  photoURL: string;
   defaultListsSeeded: boolean;
 }
 

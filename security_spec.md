@@ -3,7 +3,7 @@
 ## 1. Data Invariants
 
 1. **Strict Owner Isolation (PII & Private Lists)**:
-   - `/users/{userId}` contains `email` (PII). Only `request.auth.uid == userId` may `get`, `create`, or `update` their own profile. `list` on `/users` is strictly denied (`false`).
+   - `/users/{userId}` never stores the Google name, email or photo: the app reads them from the session, and older profiles may only delete them. Only `request.auth.uid == userId` may `get`, `create`, or `update` their own profile. `list` on `/users` is strictly denied (`false`).
    - `/users/{userId}/lists/{listId}` and `/users/{userId}/listItems/{itemId}` are strictly private to `userId`. Every `list` query evaluates `resource.data.ownerId == request.auth.uid` without relying on client filtering.
 2. **Verified Identity**:
    - All write operations (`create`, `update`, `delete`) require `request.auth != null && request.auth.token.email_verified == true`.

@@ -2,6 +2,7 @@ import type { User } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   onSnapshot,
@@ -91,6 +92,9 @@ export function makeListItemId(listId: string, productId: string): string {
   return `${listId}__${sanitizeProductId(productId)}`;
 }
 
+/** Datos de Google que guardaban las versiones anteriores. La app los toma de la sesión, no de aquí. */
+const LEGACY_PROFILE_FIELDS = ['displayName', 'email', 'photoURL'] as const;
+
 export async function ensureUserProfileAndDefaultLists(
   user: User
 ): Promise<void> {
@@ -98,10 +102,6 @@ export async function ensureUserProfileAndDefaultLists(
   const uid = user.uid;
   const userPath = `users/${uid}`;
   const userRef = doc(firestore, 'users', uid);
-
-  const displayName = sanitizeText(user.displayName ?? '', 100);
-  const email = sanitizeText(user.email ?? 'usuario@google.com', 254);
-  const photoURL = sanitizeText(user.photoURL ?? '', 500);
 
   let existingSnap;
   try {
@@ -116,9 +116,6 @@ export async function ensureUserProfileAndDefaultLists(
 
     batch.set(userRef, {
       uid,
-      displayName,
-      email,
-      photoURL,
       defaultListsSeeded: true,
       createdAt: now,
       updatedAt: now,
@@ -158,15 +155,19 @@ export async function ensureUserProfileAndDefaultLists(
 
   const data = existingSnap.data();
   const alreadySeeded = data?.defaultListsSeeded === true;
+  const removeLegacyFields = Object.fromEntries(
+    LEGACY_PROFILE_FIELDS.filter((field) => field in data).map((field) => [
+      field,
+      deleteField(),
+    ])
+  );
 
   if (!alreadySeeded) {
     const batch = writeBatch(firestore);
     const now = serverTimestamp();
 
     batch.update(userRef, {
-      displayName,
-      email,
-      photoURL,
+      ...removeLegacyFields,
       defaultListsSeeded: true,
       updatedAt: now,
     });
@@ -203,20 +204,15 @@ export async function ensureUserProfileAndDefaultLists(
     return;
   }
 
-  if (
-    data?.displayName !== displayName ||
-    data?.email !== email ||
-    data?.photoURL !== photoURL
-  ) {
+  if (Object.keys(removeLegacyFields).length > 0) {
     try {
       await updateDoc(userRef, {
-        displayName,
-        email,
-        photoURL,
+        ...removeLegacyFields,
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, userPath);
+      // Las listas funcionan igual. Se vuelve a intentar en el siguiente inicio de sesión.
+      console.warn('[EmberXDeals] No se pudo limpiar el perfil:', error);
     }
   }
 }

@@ -6,8 +6,8 @@ export const LEGAL_URL = `${import.meta.env.BASE_URL}legal/`;
 export function PrivacyNote({ className = '' }: { className?: string }) {
   return (
     <p className={`text-[11px] leading-relaxed text-[#ACAFAF] ${className}`}>
-      Se guardarán tu nombre, correo, foto y listas para ofrecerte esta
-      función.{' '}
+      Tu nombre, correo y foto de Google se usan solo para tu sesión. Aquí se
+      guardan tus listas.{' '}
       <a
         href={PRIVACY_URL}
         className="rounded-sm text-[#E0A27A] underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
