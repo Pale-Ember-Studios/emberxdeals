@@ -45,17 +45,17 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
 
   return (
     <article
-      className={`group relative flex flex-col rounded-xl border border-[#38424A] bg-[#242A2F] transition-all duration-150 hover:border-[#56626A] ${
-        popoverOpen ? 'z-30' : 'hover:-translate-y-0.5'
+      className={`group relative flex flex-col rounded-xl bg-[#2A3138] shadow-card transition duration-200 ease-out hover:shadow-card-lift ${
+        popoverOpen ? 'z-30' : 'hover:-translate-y-1 motion-reduce:transform-none'
       }`}
     >
       <button
         type="button"
         onClick={() => onSelect(deal)}
-        className="flex flex-1 flex-col rounded-t-[11px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E0A27A]"
+        className="flex flex-1 flex-col rounded-t-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E0A27A]"
       >
         {/* Portada despejada */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[11px] bg-[#161517] sm:aspect-[4/3]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-xl bg-[#161517] sm:aspect-[4/3]">
           <GameCover
             src={deal.coverUrl}
             title={deal.title}
@@ -63,7 +63,7 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
             width={640}
           />
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#242A2F] via-[#242A2F]/30 to-transparent sm:h-14"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#2A3138] via-[#2A3138]/30 to-transparent sm:h-14"
             aria-hidden="true"
           />
 
@@ -128,14 +128,14 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
 
           {/* Bloque de precios alineado en la base (fuente sans tabular) */}
           <div className="mt-auto pt-2.5 sm:pt-4">
-            <div className="flex flex-col gap-0.5 border-t border-[#38424A] pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:pt-3">
+            <div className="flex flex-col gap-0.5 border-t border-[#38424A]/60 pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:pt-3">
               <div className="min-w-0">
                 {isFree ? (
                   <>
                     <span className="font-display text-[15px] font-bold tracking-tight text-[#7EAAD8] sm:text-lg">
                       Gratis
                     </span>
-                    <p className="mt-0.5 text-[10px] text-[#8F9598] sm:text-xs">
+                    <p className="mt-0.5 text-[10px] text-[#9CA1A3] sm:text-xs">
                       Juego gratuito
                     </p>
                   </>
@@ -155,7 +155,7 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
                     <span className="font-display text-xs font-bold leading-tight text-[#D7D6D3] sm:text-sm">
                       Solo en paquete
                     </span>
-                    <p className="mt-0.5 truncate text-[10px] text-[#8F9598] sm:text-xs">
+                    <p className="mt-0.5 truncate text-[10px] text-[#9CA1A3] sm:text-xs">
                       {deal.isGamePass
                         ? 'Game Pass o paquete'
                         : 'No individual'}
@@ -196,11 +196,11 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
                     </div>
 
                     {isPublicDiscounted ? (
-                      <p className="mt-0.5 truncate text-[10px] text-[#8F9598] line-through tabular-nums sm:text-xs">
+                      <p className="mt-0.5 truncate text-[10px] text-[#9CA1A3] line-through tabular-nums sm:text-xs">
                         {formatMxnCompact(deal.basePrice)} {deal.currency}
                       </p>
                     ) : (
-                      <p className="mt-0.5 text-[10px] text-[#8F9598] sm:text-xs">
+                      <p className="mt-0.5 text-[10px] text-[#9CA1A3] sm:text-xs">
                         Precio base
                       </p>
                     )}
@@ -210,7 +210,7 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
 
               <div className="shrink-0 sm:text-right">
                 {isFree || isComingSoon || isBundleOnly ? (
-                  <p className="text-[10px] text-[#8F9598] sm:text-[11px]">
+                  <p className="text-[10px] text-[#9CA1A3] sm:text-[11px]">
                     Xbox + PC
                   </p>
                 ) : badgeDiscount > 0 && activeDealEnd ? (
@@ -218,7 +218,7 @@ export function GameCard({ deal, onSelect }: GameCardProps) {
                     Hasta {formatShortChartDate(activeDealEnd)}
                   </p>
                 ) : (
-                  <p className="text-[10px] text-[#8F9598] tabular-nums sm:text-[11px]">
+                  <p className="text-[10px] text-[#9CA1A3] tabular-nums sm:text-[11px]">
                     Mín. {formatMxnCompact(deal.lowestPrice)}
                   </p>
                 )}

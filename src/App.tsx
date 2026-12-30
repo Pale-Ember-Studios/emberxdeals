@@ -74,8 +74,8 @@ function getEffectiveSortPrice(deal: GameDeal): number {
 
 function CatalogSkeleton({ isSidebarOpen }: { isSidebarOpen: boolean }) {
   const gridClasses = isSidebarOpen
-    ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
-    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+    ? 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+    : 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
   return (
     <div
@@ -85,7 +85,7 @@ function CatalogSkeleton({ isSidebarOpen }: { isSidebarOpen: boolean }) {
       {Array.from({ length: 10 }).map((_, idx) => (
         <div
           key={idx}
-          className="overflow-hidden rounded-xl border border-[#38424A] bg-[#242A2F]"
+          className="overflow-hidden rounded-xl bg-[#2A3138] shadow-card"
         >
           <div className="aspect-[16/10] w-full animate-pulse bg-[#2E363C] sm:aspect-[4/3]" />
           <div className="space-y-2 p-2 sm:space-y-3 sm:p-3.5">
@@ -555,8 +555,8 @@ export default function App() {
   };
 
   const catalogGridClasses = isDesktopSidebarOpen
-    ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
-    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+    ? 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+    : 'grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
   const activeUserNotice =
     authError || listsError || (isAdmin ? curationsError : null);

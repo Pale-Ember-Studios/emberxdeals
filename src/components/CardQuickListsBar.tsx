@@ -198,7 +198,7 @@ export function CardQuickListsBar({
   return (
     <div
       ref={containerRef}
-      className="relative rounded-b-[11px] border-t border-[#38424A] bg-[#20252A] px-1.5 py-1.5 sm:px-2.5 sm:py-2"
+      className="relative rounded-b-xl bg-[#20262B] px-1.5 py-1.5 sm:px-2.5 sm:py-2"
     >
       <div className="flex items-center gap-1 sm:gap-1.5">
         {/* Botón rápido 1: Ya lo tengo */}
