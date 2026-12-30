@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Bookmark,
   CheckCircle2,
+  CloudOff,
   RotateCcw,
   SearchX,
   X,
@@ -17,7 +18,11 @@ import { ListEditorModal } from './components/ListEditorModal';
 import { PaginationBar } from './components/PaginationBar';
 import { useCuration } from './contexts/CurationContext';
 import { useUserLists } from './contexts/UserListsContext';
-import { fetchDeals } from './services/dataService';
+import {
+  fetchDeals,
+  formatTimeAgo,
+  isStalePrice,
+} from './services/dataService';
 import { sanitizeProductId } from './services/listsService';
 import { matchesCurationFilter } from './types/curation';
 import type { FilterState, GameDeal } from './types/deals';
@@ -122,6 +127,8 @@ export default function App() {
 
   const [deals, setDeals] = useState<GameDeal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedDeal, setSelectedDeal] = useState<GameDeal | null>(null);
@@ -136,17 +143,36 @@ export default function App() {
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
+    setLoadFailed(false);
 
-    fetchDeals().then((result) => {
-      if (!isMounted) return;
-      setDeals(result.deals);
-      setIsLoading(false);
-    });
+    fetchDeals()
+      .then((loadedDeals) => {
+        if (isMounted) setDeals(loadedDeals);
+      })
+      .catch((err) => {
+        console.error('[XDeals MX] No se pudo cargar el catálogo:', err);
+        if (isMounted) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [loadAttempt]);
+
+  const lastSyncedAt = useMemo(
+    () =>
+      deals.reduce<string | null>(
+        (latest, deal) =>
+          !latest || Date.parse(deal.updatedAt) > Date.parse(latest)
+            ? deal.updatedAt
+            : latest,
+        null
+      ),
+    [deals]
+  );
 
   // Limpiar filtros personales si el usuario cierra sesión o elimina la lista activa
   useEffect(() => {
@@ -525,6 +551,22 @@ export default function App() {
         </div>
       )}
 
+      {lastSyncedAt && isStalePrice(lastSyncedAt) && (
+        <div
+          role="status"
+          className="border-b border-[#3D3424] bg-[#2D271C] text-[#DFB76A]"
+        >
+          <div className="mx-auto flex max-w-[1920px] items-center gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Los precios se actualizaron por última vez{' '}
+              {formatTimeAgo(lastSyncedAt)}. Confírmalos en Xbox Store antes de
+              comprar.
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto flex w-full max-w-[1920px] flex-1 items-start gap-4 px-2.5 py-3 sm:gap-6 sm:px-6 sm:py-5 lg:px-8">
         {/* Barra lateral izquierda colapsable (escritorio) + drawer móvil */}
         <FilterSidebar
@@ -574,6 +616,31 @@ export default function App() {
 
           {isLoading ? (
             <CatalogSkeleton isSidebarOpen={isDesktopSidebarOpen} />
+          ) : loadFailed ? (
+            <div
+              role="alert"
+              className="flex flex-col items-center justify-center rounded-xl border border-[#2B303B] bg-[#1A1D22] px-6 py-16 text-center"
+            >
+              <CloudOff
+                className="h-10 w-10 text-[#747C89]"
+                aria-hidden="true"
+              />
+              <h2 className="mt-4 font-display text-lg font-bold text-[#F2F4F7]">
+                No pudimos cargar los precios
+              </h2>
+              <p className="mt-1.5 max-w-md text-sm text-[#A3AAB5]">
+                El catálogo no responde en este momento. Intenta de nuevo en
+                unos minutos.
+              </p>
+              <button
+                type="button"
+                onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#107C10] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#158A15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78C894]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reintentar</span>
+              </button>
+            </div>
           ) : filteredDeals.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-[#2B303B] bg-[#1A1D22] px-6 py-16 text-center">
               {isSelectedListEmpty ? (
@@ -651,6 +718,8 @@ export default function App() {
           <p>
             XPlay Anywhere Deals — Ofertas y precios históricos en MXN para Xbox
             Play Anywhere.
+            {lastSyncedAt &&
+              ` Precios actualizados ${formatTimeAgo(lastSyncedAt)}.`}
           </p>
           <p>
             No afiliado a Microsoft ni Xbox. Los precios finales se confirman en

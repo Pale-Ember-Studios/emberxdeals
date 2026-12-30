@@ -1,8 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { DEMO_DEALS } from '../data/demoDeals';
 import type {
   AvailabilityStatus,
-  DealsResponse,
   GameDeal,
   HandheldCompatibility,
   PricePoint,
@@ -25,7 +23,7 @@ interface RawPriceHistoryRow {
   recorded_at: string;
 }
 
-interface RawListingRow {
+export interface RawListingRow {
   id: string;
   game_id: string;
   store_product_id: string;
@@ -190,17 +188,30 @@ function parseNullableNumber(val: number | string | null | undefined): number | 
   return Number.isNaN(n) ? null : n;
 }
 
-function mapRowToDeal(row: RawListingRow): GameDeal | null {
+function hasEnded(dateStr: string | null | undefined, nowMs: number): boolean {
+  if (!dateStr) return false;
+  const endMs = Date.parse(dateStr);
+  return !Number.isNaN(endMs) && endMs <= nowMs;
+}
+
+/**
+ * Convierte una fila de Supabase en un juego del catálogo. Una oferta cuya fecha de fin ya
+ * pasó no se muestra como vigente aunque el sync todavía no haya registrado el precio nuevo.
+ */
+export function mapRowToDeal(
+  row: RawListingRow,
+  nowMs: number = Date.now()
+): GameDeal | null {
   const game = Array.isArray(row.games) ? row.games[0] : row.games;
   if (!game) return null;
 
   const basePrice = Number(row.base_price ?? 0);
-  const currentPrice = Number(row.current_price ?? 0);
-  const lowestPrice = Number(row.lowest_price ?? currentPrice);
+  const recordedPrice = Number(row.current_price ?? 0);
+  const lowestPrice = Number(row.lowest_price ?? recordedPrice);
   const availabilityStatus = normalizeAvailabilityStatus(
     row.availability_status,
     basePrice,
-    currentPrice
+    recordedPrice
   );
   const handheldCompatibility = normalizeHandheldCompatibility(
     row.handheld_compatibility
@@ -208,7 +219,15 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
   const isFree = availabilityStatus === 'free';
   const isAvailable = availabilityStatus === 'available';
 
-  const rawGamePassPrice = parseNullableNumber(row.game_pass_price);
+  const isPublicDealExpired =
+    isAvailable &&
+    recordedPrice < basePrice &&
+    hasEnded(row.deal_ends_at, nowMs);
+  const currentPrice = isPublicDealExpired ? basePrice : recordedPrice;
+
+  const isGamePassDealExpired = hasEnded(row.game_pass_deal_ends_at, nowMs);
+  const recordedGamePassPrice = parseNullableNumber(row.game_pass_price);
+  const rawGamePassPrice = isGamePassDealExpired ? null : recordedGamePassPrice;
   const rawLowestGamePassPrice = parseNullableNumber(row.lowest_game_pass_price);
 
   const hasExclusiveGamePassDeal = Boolean(
@@ -219,7 +238,7 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
   );
   const gamePassPrice = hasExclusiveGamePassDeal ? rawGamePassPrice : null;
 
-  const publicDiscount = !isAvailable
+  const publicDiscount = !isAvailable || isPublicDealExpired
     ? 0
     : typeof row.discount_percent === 'number'
       ? row.discount_percent
@@ -252,8 +271,8 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
   const initialPoint: PricePoint = {
     id: `${row.id}-current`,
     basePrice,
-    salePrice: currentPrice,
-    gamePassPrice,
+    salePrice: recordedPrice,
+    gamePassPrice: recordedGamePassPrice,
     recordedAt: row.updated_at || new Date().toISOString(),
   };
 
@@ -275,7 +294,9 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
     isFree,
     requiresGamePassForDeal: Boolean(
       hasExclusiveGamePassDeal ||
-        (row.requires_game_pass_for_deal && bestDiscountPercent > 0)
+        (row.requires_game_pass_for_deal &&
+          !isGamePassDealExpired &&
+          bestDiscountPercent > 0)
     ),
     hasExclusiveGamePassDeal,
     basePrice,
@@ -288,8 +309,11 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
     bestDiscountPercent,
     isHistoricalLow,
     isGamePassHistoricalLow,
-    dealEndsAt: row.deal_ends_at,
-    gamePassDealEndsAt: row.game_pass_deal_ends_at ?? null,
+    dealEndsAt: isPublicDealExpired ? null : row.deal_ends_at,
+    gamePassDealEndsAt: isGamePassDealExpired
+      ? null
+      : (row.game_pass_deal_ends_at ?? null),
+    expiredDealEndedAt: isPublicDealExpired ? row.deal_ends_at : null,
     storeUrl: row.store_url || fallbackStoreUrl,
     updatedAt: row.updated_at,
     priceHistory: [initialPoint],
@@ -297,103 +321,74 @@ function mapRowToDeal(row: RawListingRow): GameDeal | null {
   };
 }
 
-export async function fetchDeals(): Promise<DealsResponse> {
+/**
+ * Descarga el catálogo completo. Lanza un error si no se pudo obtener: nunca devuelve datos
+ * parciales ni de ejemplo, para no mostrar precios que no son reales.
+ */
+export async function fetchDeals(): Promise<GameDeal[]> {
   const supabase = getSupabaseClient();
-
   if (!supabase) {
-    return {
-      deals: DEMO_DEALS,
-      mode: 'demo',
-    };
+    throw new Error(
+      'Faltan las variables VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY.'
+    );
   }
 
-  try {
-    const allRows: RawListingRow[] = [];
-    let schemaLevel: SchemaSelectLevel = 'full_handheld';
-    let from = 0;
+  const allRows: RawListingRow[] = [];
+  let schemaLevel: SchemaSelectLevel = 'full_handheld';
+  let from = 0;
 
-    while (true) {
-      const to = from + SUPABASE_PAGE_SIZE - 1;
-      const { data, error } = await supabase
-        .from('store_listings')
-        .select(buildSelectClause(schemaLevel))
-        .eq('platform', 'xbox')
-        .eq('market', 'MX')
-        .eq('is_play_anywhere', true)
-        .order('discount_percent', { ascending: false })
-        .order('current_price', { ascending: true })
-        .range(from, to);
+  while (true) {
+    const to = from + SUPABASE_PAGE_SIZE - 1;
+    const { data, error } = await supabase
+      .from('store_listings')
+      .select(buildSelectClause(schemaLevel))
+      .eq('platform', 'xbox')
+      .eq('market', 'MX')
+      .eq('is_play_anywhere', true)
+      .order('discount_percent', { ascending: false })
+      .order('current_price', { ascending: true })
+      // Desempate único: sin él, la paginación puede repetir u omitir juegos
+      .order('id')
+      .range(from, to);
 
-      if (error) {
-        if (from === 0 && isMissingColumnError(error)) {
-          if (schemaLevel === 'full_handheld') {
-            schemaLevel = 'full';
-            continue;
-          }
-          if (schemaLevel === 'full') {
-            schemaLevel = 'flag_only';
-            continue;
-          }
-          if (schemaLevel === 'flag_only') {
-            schemaLevel = 'legacy';
-            continue;
-          }
+    if (error) {
+      if (from === 0 && isMissingColumnError(error)) {
+        if (schemaLevel === 'full_handheld') {
+          schemaLevel = 'full';
+          continue;
         }
-        throw error;
+        if (schemaLevel === 'full') {
+          schemaLevel = 'flag_only';
+          continue;
+        }
+        if (schemaLevel === 'flag_only') {
+          schemaLevel = 'legacy';
+          continue;
+        }
       }
-
-      const page = (data ?? []) as unknown as RawListingRow[];
-      allRows.push(...page);
-
-      if (page.length < SUPABASE_PAGE_SIZE) {
-        break;
-      }
-      from += SUPABASE_PAGE_SIZE;
+      throw error;
     }
 
-    const mapped = allRows
-      .map(mapRowToDeal)
-      .filter((item): item is GameDeal => item !== null);
+    const page = (data ?? []) as unknown as RawListingRow[];
+    allRows.push(...page);
 
-    if (mapped.length === 0) {
-      return {
-        deals: DEMO_DEALS,
-        mode: 'demo_fallback',
-        errorMessage:
-          'Supabase conectado, pero aún no hay juegos Xbox Play Anywhere guardados. Ejecuta el workflow de GitHub Actions para sincronizar.',
-      };
+    if (page.length < SUPABASE_PAGE_SIZE) {
+      break;
     }
-
-    return {
-      deals: mapped,
-      mode: 'supabase',
-    };
-  } catch (err) {
-    console.error('[XDeals MX] Error al consultar Supabase:', err);
-    let message = 'No se pudo consultar Supabase en este momento.';
-    if (err instanceof Error && err.message) {
-      message = err.message;
-    } else if (err && typeof err === 'object') {
-      const pgErr = err as {
-        message?: string;
-        code?: string;
-        details?: string;
-      };
-      const parts = [
-        pgErr.code ? `[${pgErr.code}]` : '',
-        pgErr.message || '',
-        pgErr.details || '',
-      ].filter(Boolean);
-      if (parts.length > 0) {
-        message = parts.join(' ');
-      }
-    }
-    return {
-      deals: DEMO_DEALS,
-      mode: 'demo_fallback',
-      errorMessage: `Mostrando catálogo demo por error de conexión con Supabase: ${message}`,
-    };
+    from += SUPABASE_PAGE_SIZE;
   }
+
+  const nowMs = Date.now();
+  const deals = allRows
+    .map((row) => mapRowToDeal(row, nowMs))
+    .filter((item): item is GameDeal => item !== null);
+
+  if (deals.length === 0) {
+    throw new Error(
+      'Supabase no devolvió juegos. Ejecuta el workflow de GitHub Actions para sincronizar.'
+    );
+  }
+  return deals;
 }
 
 /**
@@ -492,4 +487,29 @@ export function formatShortChartDate(dateStr: string): string {
     day: 'numeric',
     month: 'short',
   }).format(date);
+}
+
+// El sync corre a diario, pero GitHub puede retrasarlo más de un día completo
+const STALE_PRICE_MS = 48 * 60 * 60 * 1000;
+
+export function isStalePrice(
+  updatedAt: string | null,
+  nowMs: number = Date.now()
+): boolean {
+  if (!updatedAt) return false;
+  return nowMs - Date.parse(updatedAt) > STALE_PRICE_MS;
+}
+
+/** Tiempo transcurrido en español: "hace 5 horas", "hace 3 días". */
+export function formatTimeAgo(
+  dateStr: string,
+  nowMs: number = Date.now()
+): string {
+  const minutes = Math.floor((nowMs - Date.parse(dateStr)) / 60_000);
+  if (Number.isNaN(minutes)) return 'en fecha desconocida';
+  const formatter = new Intl.RelativeTimeFormat('es-MX');
+  if (minutes < 60) return formatter.format(-Math.max(1, minutes), 'minute');
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return formatter.format(-hours, 'hour');
+  return formatter.format(-Math.floor(hours / 24), 'day');
 }
