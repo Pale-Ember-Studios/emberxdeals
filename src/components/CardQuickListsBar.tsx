@@ -12,6 +12,7 @@ import {
 import { useUserLists } from '../contexts/UserListsContext';
 import { sanitizeProductId } from '../utils/productId';
 import { LIST_ACCENT_META, LIST_NAME_MAX } from '../types/lists';
+import { PrivacyNote } from './PrivacyNote';
 
 interface CardQuickListsBarProps {
   productId: string;
@@ -353,6 +354,7 @@ export function CardQuickListsBar({
                   )}
                   <span>Continuar con Google</span>
                 </button>
+                <PrivacyNote className="mt-3" />
               </div>
             ) : (
               <div>

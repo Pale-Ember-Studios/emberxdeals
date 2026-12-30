@@ -91,4 +91,4 @@ Es un proyecto personal y no se aceptan pull requests externos. Puedes hacer un 
 
 El código se publica bajo la [licencia MIT](LICENSE): puedes usarlo, modificarlo y distribuirlo si conservas el aviso de autoría.
 
-La licencia no cubre las portadas, los nombres de los juegos ni las marcas, que pertenecen a sus dueños. EmberXDeals no está afiliado a Microsoft ni a Xbox. Los precios pueden cambiar: confirma siempre el precio final en la tienda oficial.
+La licencia no cubre las portadas, los nombres de los juegos ni las marcas, que pertenecen a sus dueños. Tampoco cubre el nombre ni los logotipos de EmberXDeals y Pale Ember Studios. EmberXDeals no está afiliado a Microsoft ni a Xbox. Los avisos de privacidad y legal están en `public/privacidad` y `public/legal`. Los precios pueden cambiar: confirma siempre el precio final en la tienda oficial.
