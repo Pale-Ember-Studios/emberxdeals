@@ -28,6 +28,7 @@ import type {
 } from '../types/deals';
 import { LIST_ACCENT_META, type UserList } from '../types/lists';
 import { HandheldStatusIcon } from './HandheldBadge';
+import { PrivacyNote } from './PrivacyNote';
 
 export interface CatalogCounts {
   total: number;
@@ -292,6 +293,7 @@ function FilterSections({
               )}
               <span>Continuar con Google</span>
             </button>
+            <PrivacyNote className="mt-3" />
           </div>
         ) : (
           <div className="mt-2.5 space-y-1">

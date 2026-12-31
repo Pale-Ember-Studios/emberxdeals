@@ -42,6 +42,7 @@ import { CurationBadge, CurationStatusIcon } from './CurationBadge';
 import { GameCover } from './GameCover';
 import { HandheldBadge, HandheldStatusIcon } from './HandheldBadge';
 import { LazyBoundary } from './LazyBoundary';
+import { PrivacyNote } from './PrivacyNote';
 
 /** La gráfica trae su propia librería: solo se descarga al abrir el primer juego. */
 const PriceHistoryChart = lazy(() =>
@@ -392,6 +393,7 @@ export function GameDetailModal({
                 </div>
 
                 {!user ? (
+                  <>
                   <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-[#ACAFAF]">
                       Inicia sesión con Google para guardar este juego.
@@ -415,6 +417,8 @@ export function GameDetailModal({
                       <span>Google</span>
                     </button>
                   </div>
+                  <PrivacyNote className="mt-2.5" />
+                  </>
                 ) : (
                   <div className="mt-2.5 space-y-2.5">
                     <div className="flex flex-wrap gap-1.5">

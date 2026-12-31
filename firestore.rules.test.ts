@@ -15,6 +15,7 @@ import {
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -27,7 +28,7 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
-import { ADMIN_EMAIL } from './src/utils/admin';
+import { ADMIN_UID } from './src/utils/admin';
 
 const PAST = Timestamp.fromMillis(Date.UTC(2020, 0, 1));
 const GAME = '9NBLGGH4NNS1';
@@ -45,9 +46,6 @@ type Fields = Record<string, unknown>;
 
 const profile = (changes: Fields = {}) => ({
   uid: 'ana',
-  displayName: 'Ana',
-  email: 'ana@example.com',
-  photoURL: '',
   defaultListsSeeded: true,
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
@@ -75,6 +73,10 @@ const item = (changes: Fields = {}) => ({
   ...changes,
 });
 
+/** Como lo guardaban las versiones anteriores. */
+const oldProfile = () =>
+  profile({ displayName: 'Ana', email: 'ana@example.com', photoURL: '' });
+
 const curation = (changes: Fields = {}) => ({
   productId: GAME,
   titleSnapshot: 'Metro Exodus',
@@ -83,7 +85,7 @@ const curation = (changes: Fields = {}) => ({
   crossSave: false,
   sharedAchievements: false,
   note: '',
-  updatedByUid: 'admin',
+  updatedByUid: ADMIN_UID,
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
   ...changes,
@@ -109,8 +111,8 @@ before(async () => {
   ana = as('ana', 'ana@example.com');
   anaUnverified = as('ana', 'ana@example.com', false);
   beto = as('beto', 'beto@example.com');
-  admin = as('admin', ADMIN_EMAIL);
-  adminUnverified = as('admin', ADMIN_EMAIL, false);
+  admin = as(ADMIN_UID, 'admin@example.com');
+  adminUnverified = as(ADMIN_UID, 'admin@example.com', false);
   visitor = env.unauthenticatedContext().firestore() as unknown as Firestore;
 });
 
@@ -129,11 +131,34 @@ beforeEach(async () => {
 });
 
 describe('perfil', () => {
-  it('su dueña lo lee y lo actualiza', async () => {
+  it('su dueña lo lee', async () => {
     await assertSucceeds(getDoc(doc(ana, 'users/ana')));
+  });
+
+  it('nadie puede guardar nombre, correo ni foto', async () => {
+    for (const field of ['displayName', 'email', 'photoURL']) {
+      await assertFails(
+        updateDoc(doc(ana, 'users/ana'), {
+          [field]: 'ana@example.com',
+          updatedAt: serverTimestamp(),
+        })
+      );
+    }
+    await assertFails(
+      setDoc(doc(beto, 'users/beto'), { ...oldProfile(), uid: 'beto' })
+    );
+  });
+
+  it('su dueña puede borrar los que guardó una versión anterior', async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore() as unknown as Firestore;
+      await setDoc(doc(db, 'users/ana'), oldProfile());
+    });
     await assertSucceeds(
       updateDoc(doc(ana, 'users/ana'), {
-        displayName: 'Ana B.',
+        displayName: deleteField(),
+        email: deleteField(),
+        photoURL: deleteField(),
         updatedAt: serverTimestamp(),
       })
     );
@@ -144,7 +169,7 @@ describe('perfil', () => {
     const own = { ownerId: 'beto' };
     batch.set(
       doc(beto, 'users/beto'),
-      profile({ uid: 'beto', email: 'beto@example.com' })
+      profile({ uid: 'beto' })
     );
     batch.set(
       doc(beto, 'users/beto/lists/owned'),

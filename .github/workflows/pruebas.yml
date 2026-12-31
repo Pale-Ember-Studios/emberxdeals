@@ -32,6 +32,8 @@ jobs:
           grep -q 'content="https://paleemberstudios.com/emberxdeals/og.png"' dist/index.html
           ! grep -qE '(src|href)="/(assets|favicon|icono|apple)' dist/index.html
           test -f dist/og.png
+          test -f dist/privacidad/index.html
+          test -f dist/legal/index.html
 
   permisos:
     name: Permisos de Firestore
