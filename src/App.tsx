@@ -771,45 +771,42 @@ export default function App() {
       </div>
 
       <footer className="border-t border-[#38424A] bg-[#161517]">
-        <div className="mx-auto grid max-w-[1920px] gap-x-10 gap-y-5 px-4 py-6 text-xs leading-relaxed text-[#9CA1A3] sm:px-6 md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] lg:px-8 xl:gap-x-16">
-          <a
-            href="https://paleemberstudios.com"
-            className="flex w-fit items-center gap-2 self-start rounded-md text-[#D7D6D3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-          >
-            <PaleEmberMark className="h-7 w-7 shrink-0" />
-            <span>
-              Un proyecto de{' '}
-              <span className="font-semibold text-[#F7F6F3]">
-                Pale Ember Studios
-              </span>
-            </span>
-          </a>
-          <nav
-            aria-label="Avisos"
-            className="flex flex-wrap content-start gap-x-5 gap-y-2 md:justify-end lg:order-last lg:flex-col lg:justify-start"
-          >
-            <a
-              href={PRIVACY_URL}
-              className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-            >
-              Aviso de privacidad
-            </a>
-            <a
-              href={LEGAL_URL}
-              className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-            >
-              Aviso legal
-            </a>
-          </nav>
-          <p>
+        <div className="mx-auto flex max-w-[1920px] flex-col gap-4 px-4 py-4 text-xs leading-relaxed text-[#9CA1A3] sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <PaleEmberMark className="h-8 w-8 shrink-0" />
+            <div className="space-y-1">
+              <a
+                href="https://paleemberstudios.com"
+                className="block w-fit rounded-sm text-[#D7D6D3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+              >
+                Un proyecto de{' '}
+                <span className="font-semibold text-[#F7F6F3]">
+                  Pale Ember Studios
+                </span>
+              </a>
+              <nav aria-label="Avisos" className="flex flex-wrap gap-x-5 gap-y-1">
+                <a
+                  href={PRIVACY_URL}
+                  className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+                >
+                  Aviso de privacidad
+                </a>
+                <a
+                  href={LEGAL_URL}
+                  className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+                >
+                  Aviso legal
+                </a>
+              </nav>
+            </div>
+          </div>
+          <p className="min-w-0 flex-1">
             EmberXDeals es un proyecto independiente. No está afiliado a
             Microsoft Corporation ni cuenta con su autorización, patrocinio o
             respaldo. Xbox y las demás marcas, así como las portadas de los
-            juegos, pertenecen a sus respectivos titulares.
-          </p>
-          <p>
-            Los precios son informativos y pueden cambiar. El precio válido es
-            el que muestra la tienda oficial de Xbox al momento de comprar.
+            juegos, pertenecen a sus respectivos titulares. Los precios son
+            informativos y pueden cambiar. El precio válido es el que muestra la
+            tienda oficial de Xbox al momento de comprar.
             {lastSyncedAt &&
               ` Última actualización: ${formatTimeAgo(lastSyncedAt)}.`}
           </p>
