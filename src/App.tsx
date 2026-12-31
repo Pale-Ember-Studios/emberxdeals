@@ -771,49 +771,48 @@ export default function App() {
       </div>
 
       <footer className="border-t border-[#38424A] bg-[#161517]">
-        <div className="mx-auto grid max-w-[1920px] gap-5 px-4 py-6 text-xs text-[#9CA1A3] sm:px-6 lg:grid-cols-[auto_1fr] lg:gap-12 lg:px-8">
-          <div className="space-y-3">
-            <a
-              href="https://paleemberstudios.com"
-              className="flex w-fit items-center gap-2 rounded-md text-[#D7D6D3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-            >
-              <PaleEmberMark className="h-7 w-7 shrink-0" />
-              <span>
-                Un proyecto de{' '}
-                <span className="font-semibold text-[#F7F6F3]">
-                  Pale Ember Studios
-                </span>
+        <div className="mx-auto grid max-w-[1920px] gap-x-10 gap-y-5 px-4 py-6 text-xs leading-relaxed text-[#9CA1A3] sm:px-6 md:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto] lg:px-8 xl:gap-x-16">
+          <a
+            href="https://paleemberstudios.com"
+            className="flex w-fit items-center gap-2 self-start rounded-md text-[#D7D6D3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+          >
+            <PaleEmberMark className="h-7 w-7 shrink-0" />
+            <span>
+              Un proyecto de{' '}
+              <span className="font-semibold text-[#F7F6F3]">
+                Pale Ember Studios
               </span>
+            </span>
+          </a>
+          <nav
+            aria-label="Avisos"
+            className="flex flex-wrap content-start gap-x-5 gap-y-2 md:justify-end lg:order-last lg:flex-col lg:justify-start"
+          >
+            <a
+              href={PRIVACY_URL}
+              className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+            >
+              Aviso de privacidad
             </a>
-            <nav aria-label="Avisos" className="flex flex-wrap gap-x-5 gap-y-2">
-              <a
-                href={PRIVACY_URL}
-                className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-              >
-                Aviso de privacidad
-              </a>
-              <a
-                href={LEGAL_URL}
-                className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
-              >
-                Aviso legal
-              </a>
-            </nav>
-          </div>
-          <div className="max-w-[75ch] space-y-2 leading-relaxed lg:justify-self-end">
-            <p>
-              EmberXDeals es un proyecto independiente. No está afiliado a
-              Microsoft Corporation ni cuenta con su autorización, patrocinio o
-              respaldo. Xbox y las demás marcas, así como las portadas de los
-              juegos, pertenecen a sus respectivos titulares.
-            </p>
-            <p>
-              Los precios son informativos y pueden cambiar. El precio válido es
-              el que muestra la tienda oficial de Xbox al momento de comprar.
-              {lastSyncedAt &&
-                ` Última actualización: ${formatTimeAgo(lastSyncedAt)}.`}
-            </p>
-          </div>
+            <a
+              href={LEGAL_URL}
+              className="rounded-sm text-[#D7D6D3] underline underline-offset-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A27A]"
+            >
+              Aviso legal
+            </a>
+          </nav>
+          <p>
+            EmberXDeals es un proyecto independiente. No está afiliado a
+            Microsoft Corporation ni cuenta con su autorización, patrocinio o
+            respaldo. Xbox y las demás marcas, así como las portadas de los
+            juegos, pertenecen a sus respectivos titulares.
+          </p>
+          <p>
+            Los precios son informativos y pueden cambiar. El precio válido es
+            el que muestra la tienda oficial de Xbox al momento de comprar.
+            {lastSyncedAt &&
+              ` Última actualización: ${formatTimeAgo(lastSyncedAt)}.`}
+          </p>
         </div>
       </footer>
 
